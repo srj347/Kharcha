@@ -2,6 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { SPRING } from '@/shared/motion/motion';
 import { colors } from '@/shared/styles/tokens';
 
 import { styles } from './paid-check.styles';
@@ -23,7 +24,7 @@ export function PaidCheck({ paid, name, onToggle }: PaidCheckProps) {
       hitSlop={10}
       style={[styles.check, paid && styles.checkOn]}>
       {paid ? (
-        <Animated.View entering={ZoomIn.springify().damping(12)}>
+        <Animated.View entering={ZoomIn.springify(SPRING.saved.duration).dampingRatio(SPRING.saved.dampingRatio)}>
           <SymbolView name="checkmark" size={14} weight="bold" tintColor={colors.onAccent} />
         </Animated.View>
       ) : null}

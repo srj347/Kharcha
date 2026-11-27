@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { listPersonBalances, listRecentUnsplit, listSplits } from '@/db/splits.repo';
@@ -8,7 +8,9 @@ import type { PersonBalance, SplitSummary, TransactionRow } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { TabScrollView } from '@/shared/components/tab-scroll-view.component';
+import { useCountUp } from '@/shared/hooks/use-count-up.hook';
 import { useNow } from '@/shared/hooks/use-now.hook';
+import { layout } from '@/shared/motion/motion';
 import { colors } from '@/shared/styles/tokens';
 import { formatShortDate } from '@/shared/utils/date';
 import { formatINR } from '@/shared/utils/money';
@@ -23,7 +25,6 @@ import { styles } from './split.styles';
 
 const TAB_BAR_SPACE = 96;
 const SPLIT_LIMIT = 60;
-const LAYOUT = LinearTransition.springify().damping(20);
 
 function load() {
   return {
@@ -137,6 +138,8 @@ export function SplitScreen() {
   const now = useNow();
   const data = useDbQuery(load, 'split-tab');
   const owedPaise = data.balances.reduce((sum, balance) => sum + balance.owedPaise, 0);
+  // Rolls to the new amount when a friend pays or a new split is made.
+  const shownOwedPaise = useCountUp(owedPaise);
   const open = data.splits.filter((split) => split.paidCount < split.peopleCount);
   const settled = data.splits.filter((split) => split.paidCount === split.peopleCount);
   const isEmpty = data.splits.length === 0;
@@ -154,11 +157,11 @@ export function SplitScreen() {
         Split
       </Text>
 
-      <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.hero}>
+      <View style={styles.hero}>
         <Text style={styles.heroLabel}>OWED TO YOU</Text>
-        <Animated.Text key={owedPaise} entering={FadeIn.duration(260)} style={styles.heroAmount} adjustsFontSizeToFit numberOfLines={1}>
-          {formatINR(owedPaise)}
-        </Animated.Text>
+        <Text style={styles.heroAmount} adjustsFontSizeToFit numberOfLines={1} accessibilityLabel={formatINR(owedPaise)}>
+          {formatINR(shownOwedPaise)}
+        </Text>
         <Text style={styles.heroSubtitle}>{heroSubtitle}</Text>
         <Pressable
           accessibilityRole="button"
@@ -171,10 +174,10 @@ export function SplitScreen() {
           </Text>
           <SymbolView name="chevron.right" size={11} weight="semibold" tintColor={colors.onAccent} />
         </Pressable>
-      </Animated.View>
+      </View>
 
       {data.balances.length > 0 ? (
-        <Animated.View layout={LAYOUT}>
+        <Animated.View layout={layout()}>
           <Text style={common.sectionTitle}>WHO OWES YOU</Text>
           <View style={[common.group, styles.groupGap]}>
             {data.balances.map((balance, index) => (
@@ -185,7 +188,7 @@ export function SplitScreen() {
       ) : null}
 
       {isEmpty ? (
-        <Animated.View entering={FadeIn.delay(120)} style={styles.empty}>
+        <View style={styles.empty}>
           <View style={styles.emptyIcon}>
             <SymbolView name="person.2.fill" size={30} tintColor={colors.accent} />
           </View>
@@ -193,11 +196,11 @@ export function SplitScreen() {
           <Text style={styles.emptyText}>
             Pick an expense below, or tap Split on any expense. Kharcha works out each share and makes a UPI QR with the amount filled in.
           </Text>
-        </Animated.View>
+        </View>
       ) : null}
 
       {open.length > 0 ? (
-        <Animated.View layout={LAYOUT}>
+        <Animated.View layout={layout()}>
           <Text style={common.sectionTitle}>OPEN</Text>
           <View style={[common.group, styles.groupGap]}>
             {open.map((split, index) => (
@@ -208,7 +211,7 @@ export function SplitScreen() {
       ) : null}
 
       {data.recent.length > 0 ? (
-        <Animated.View layout={LAYOUT}>
+        <Animated.View layout={layout()}>
           <Text style={common.sectionTitle}>SPLIT A RECENT EXPENSE</Text>
           <View style={[common.group, styles.groupGap]}>
             {data.recent.map((expense, index) => (
@@ -219,7 +222,7 @@ export function SplitScreen() {
       ) : null}
 
       {settled.length > 0 ? (
-        <Animated.View layout={LAYOUT}>
+        <Animated.View layout={layout()}>
           <Text style={common.sectionTitle}>SETTLED</Text>
           <View style={[common.group, styles.groupGap]}>
             {settled.map((split, index) => (

@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { SymbolView } from 'expo-symbols';
-import { useEffect } from 'react';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useCountUp } from '@/shared/hooks/use-count-up.hook';
+import { enter, fadeIn } from '@/shared/motion/motion';
+import { useSpringValue } from '@/shared/motion/use-seen-value.hook';
 import { colors, tintColors } from '@/shared/styles/tokens';
 import { formatINR } from '@/shared/utils/money';
 
@@ -23,31 +24,38 @@ export const FLOW_COLORS = {
   over: colors.danger,
 } as const;
 
-const POUR_MS = 520;
-const STAGGER_MS = 110;
+// One bar of the flow. It shows its value at once, and moves from the old
+// value to the new one when the numbers change (a new expense, a payment).
+function FlowBar({ row, color }: { row: FlowRow; color: ColorValue }) {
+  const start = useSpringValue(row.start);
+  const width = useSpringValue(row.width);
 
-// One bar of the flow. Income and Free grow from the left; a deduction
-// pours out from the right end of the money left, so the eye follows the
-// money down the card.
-function FlowBar({ row, index, color, fromRight }: { row: FlowRow; index: number; color: ColorValue; fromRight: boolean }) {
-  const reduceMotion = useReducedMotion();
-  const progress = useSharedValue(reduceMotion ? 1 : 0);
-
-  // Pours once when the bar appears; later changes move it at once.
-  useEffect(() => {
-    progress.set(reduceMotion ? 1 : withDelay(140 + index * STAGGER_MS, withTiming(1, { duration: POUR_MS, easing: Easing.out(Easing.cubic) })));
-  }, [index, progress, reduceMotion]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    const width = row.width * progress.get();
-    const left = fromRight ? row.start + row.width - width : row.start;
-    return { left: `${left * 100}%`, width: `${Math.max(width * 100, progress.get() > 0 ? 1.2 : 0)}%` };
-  });
+  const animatedStyle = useAnimatedStyle(() => ({
+    left: `${start.get() * 100}%`,
+    width: `${Math.max(width.get() * 100, width.get() > 0 ? 1.2 : 0)}%`,
+  }));
 
   return (
     <View style={styles.track}>
       <Animated.View style={[styles.bar, { backgroundColor: color }, animatedStyle]} />
     </View>
+  );
+}
+
+// The big number. It is its own component, so only this text renders again
+// while the number rolls.
+function FreeAmount({ rounded, over }: { rounded: number; over: boolean }) {
+  const shown = useCountUp(rounded);
+  return (
+    <Text
+      style={[styles.amount, over && styles.amountOver]}
+      adjustsFontSizeToFit
+      numberOfLines={1}
+      accessibilityLabel={`${over ? 'Over plan by' : 'Free to spend'} ${formatINR(Math.abs(rounded))}`}>
+      {/* The sign follows the rolling value, so it flips when the number crosses zero. */}
+      {shown < 0 ? '−' : ''}
+      {formatINR(Math.abs(shown))}
+    </Text>
   );
 }
 
@@ -71,7 +79,6 @@ export interface MoneyFlowProps {
 export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent }: MoneyFlowProps) {
   const { totals, freePaise, perDayPaise, daysLeft, period, todayKey, salaryDay } = overview;
   const rounded = Math.round(freePaise / 100) * 100;
-  const shown = useCountUp(rounded);
   const over = freePaise < 0;
   const noIncome = totals.incomePaise === 0;
   const rows = flowRows(totals);
@@ -103,7 +110,7 @@ export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent 
   };
 
   return (
-    <Animated.View entering={FadeInDown.springify().damping(18)} style={[styles.card, over && styles.cardOver]}>
+    <Animated.View entering={enter()} style={[styles.card, over && styles.cardOver]}>
       <View style={styles.top}>
         <Text style={styles.kicker}>{over ? 'OVER PLAN' : 'FREE TO SPEND'}</Text>
         <View style={styles.periodChip}>
@@ -112,20 +119,13 @@ export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent 
         </View>
       </View>
 
-      <Text
-        style={[styles.amount, over && styles.amountOver]}
-        adjustsFontSizeToFit
-        numberOfLines={1}
-        accessibilityLabel={`${over ? 'Over plan by' : 'Free to spend'} ${formatINR(Math.abs(rounded))}`}>
-        {over ? '−' : ''}
-        {formatINR(Math.abs(shown))}
-      </Text>
-      <Animated.Text key={caption} entering={FadeIn.duration(240)} style={[styles.caption, over && styles.captionOver]}>
+      <FreeAmount rounded={rounded} over={over} />
+      <Animated.Text key={caption} entering={fadeIn()} style={[styles.caption, over && styles.captionOver]}>
         {caption}
       </Animated.Text>
 
       <View style={styles.flow}>
-        {rows.map((row, index) => {
+        {rows.map((row) => {
           const step = text[row.step];
           const isFree = row.step === FlowStep.Free;
           const amount = `${step.sign}${formatINR(row.amountPaise)}`;
@@ -155,7 +155,7 @@ export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent 
                   <Text style={[styles.value, isFree && styles.valueStrong, isFree && { color: step.color }]}>{amount}</Text>
                   {step.chevron ? <SymbolView name="chevron.right" size={11} weight="semibold" tintColor={colors.textMuted} /> : null}
                 </View>
-                {!noIncome ? <FlowBar row={row} index={index} color={step.color} fromRight={!isFree && row.step !== FlowStep.Income} /> : null}
+                {!noIncome ? <FlowBar row={row} color={step.color} /> : null}
               </Pressable>
             </View>
           );

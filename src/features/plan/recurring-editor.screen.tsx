@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { listCategories } from '@/db/categories.repo';
 import { listPaymentMethods } from '@/db/payment-methods.repo';
@@ -13,6 +13,7 @@ import { pillLabel } from '@/features/payments/payment-format';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { HeaderButton } from '@/shared/components/header-button.component';
 import { PLAN_SYMBOLS } from '@/shared/constants/category-icons';
+import { exit, fadeIn, layout } from '@/shared/motion/motion';
 import { colors, tintColors } from '@/shared/styles/tokens';
 import { dayKey } from '@/shared/utils/date';
 import { paiseToInputText, parseAmountInput } from '@/shared/utils/money';
@@ -34,8 +35,6 @@ interface EditorParams {
   everyMonths?: string;
   varies?: string;
 }
-
-const LAYOUT = LinearTransition.springify().damping(20);
 
 function toKind(value: string | undefined): RecurringKind {
   return KIND_ORDER.find((kind) => kind === value) ?? RecurringKind.Other;
@@ -155,7 +154,7 @@ export function RecurringEditorScreen() {
       if (existing) updateRecurring(existing.id, input, scheduleChanged ? todayKey : undefined);
       else id = createRecurring(input, todayKey);
       if (id && accountNumber) await setAccountNumber(id, accountNumber);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       close();
       runPlanUpkeep();
       if (remindDays !== null) await askForReminders();
@@ -273,7 +272,7 @@ export function RecurringEditorScreen() {
       </Pressable>
 
       {showDetails ? (
-        <Animated.View entering={FadeIn} exiting={FadeOut.duration(120)} layout={LAYOUT} style={styles.content}>
+        <Animated.View entering={fadeIn()} exiting={exit()} layout={layout()} style={styles.content}>
           <Group>
             <TextRow first label={isLoan ? 'Lender' : 'Provider'} value={provider} onChange={setProvider} placeholder={isLoan ? 'HDFC Bank' : 'Tata Power'} />
             <TextRow

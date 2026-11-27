@@ -44,7 +44,7 @@ export function IncomeEditorScreen() {
     if (!canSave || amountPaise === null) return;
     try {
       saveIncome({ name, amountPaise, repeat, day: monthly ? day : null, onDate: monthly ? null : onDate, isSalary: monthly && isSalary }, existing?.id);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       void syncPlanReminders();
       close();
     } catch (error: unknown) {

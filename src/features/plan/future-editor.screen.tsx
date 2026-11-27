@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { listActivities } from '@/db/activities.repo';
 import { listCategories } from '@/db/categories.repo';
@@ -23,6 +23,7 @@ import { useFeature } from '@/features/flags/use-feature.hook';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { HeaderButton } from '@/shared/components/header-button.component';
 import { PLAN_SYMBOLS } from '@/shared/constants/category-icons';
+import { fadeIn } from '@/shared/motion/motion';
 import { colors, tintColors } from '@/shared/styles/tokens';
 import { dayKey, fromDayKey } from '@/shared/utils/date';
 import { formatINR, paiseToInputText, parseAmountInput } from '@/shared/utils/money';
@@ -92,7 +93,7 @@ export function FutureEditorScreen() {
     try {
       if (existing) updateFutureExpense(existing.id, input, plan);
       else createFutureExpense(input, plan);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       void syncPlanReminders();
       close();
     } catch (error: unknown) {
@@ -103,7 +104,7 @@ export function FutureEditorScreen() {
   function toggleDone() {
     if (!existing) return;
     setFutureDone(existing.id, existing.doneOn ? null : todayKey);
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     void syncPlanReminders();
     close();
   }
@@ -168,7 +169,7 @@ export function FutureEditorScreen() {
       </Group>
       {!dateValid ? <Hint tone="error">Pick today or a later date.</Hint> : null}
 
-      <Animated.View key={`${part}-${months}`} entering={FadeIn.duration(200)} style={styles.planCard}>
+      <Animated.View key={`${part}-${months}`} entering={fadeIn()} style={styles.planCard}>
         <SymbolView name="calendar.badge.plus" size={24} tintColor={colors.accent} />
         <View style={styles.planText}>
           <Text style={styles.planTitle}>{preview && part > 0 ? `${formatINR(part)} a month` : '—'}</Text>

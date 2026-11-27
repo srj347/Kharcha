@@ -1,10 +1,11 @@
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import type { CategoryTint } from '@/db/types';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
+import { enter, fadeIn, layout } from '@/shared/motion/motion';
 import { colors, tintColors } from '@/shared/styles/tokens';
 import { fromDayKey } from '@/shared/utils/date';
 import { formatINR } from '@/shared/utils/money';
@@ -18,7 +19,6 @@ import { TimelineKind, type TimelineItem } from './plan.service';
 
 const FIRST_ITEMS = 6;
 const SOON_DAYS = 3;
-const LAYOUT = LinearTransition.springify().damping(20);
 
 interface RowContent {
   key: string;
@@ -120,7 +120,8 @@ function DateBlock({ date, todayKey }: { date: string; todayKey: string }) {
 function TimelineRow({ item, todayKey, index }: { item: TimelineItem; todayKey: string; index: number }) {
   const row = content(item, todayKey);
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 40).springify().damping(20)} layout={LAYOUT}>
+    // Rows that "Show all" adds come in one after the other.
+    <Animated.View entering={enter(Math.max(0, index - FIRST_ITEMS))} layout={layout()}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${row.title}, ${row.amount}, ${row.meta}`}
@@ -153,7 +154,7 @@ function TimelineRow({ item, todayKey, index }: { item: TimelineItem; todayKey: 
               <Text style={styles.actionText}>{row.action.label}</Text>
             </Pressable>
           ) : row.status ? (
-            <Animated.View entering={FadeIn} style={[styles.status, row.status.tone === 'paid' && styles.statusPaid, row.status.tone === 'soon' && styles.statusSoon]}>
+            <Animated.View entering={fadeIn()} style={[styles.status, row.status.tone === 'paid' && styles.statusPaid, row.status.tone === 'soon' && styles.statusSoon]}>
               {row.status.tone === 'paid' ? <SymbolView name="checkmark" size={10} weight="bold" tintColor={tintColors.green.foreground} /> : null}
               <Text style={[styles.statusText, row.status.tone === 'paid' && styles.statusPaidText, row.status.tone === 'soon' && styles.statusSoonText]}>
                 {row.status.label}
@@ -181,7 +182,7 @@ export function ComingUp({ items, todayKey }: { items: TimelineItem[]; todayKey:
   }
 
   return (
-    <Animated.View layout={LAYOUT} style={styles.card}>
+    <Animated.View layout={layout()} style={styles.card}>
       {visible.map((item, index) => (
         <View key={content(item, todayKey).key}>
           {index > 0 ? <View style={styles.divider} /> : null}

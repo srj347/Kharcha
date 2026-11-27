@@ -50,7 +50,7 @@ export function CategoryEditorScreen() {
     try {
       if (existing) updateCategory(existing.id, input);
       else createCategory(input);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       router.back();
     } catch (error: unknown) {
       const message = error instanceof CategoryNameTakenError ? error.message : 'The category could not be saved.';

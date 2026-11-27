@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { getPerson, listPersonShares, markPersonPaid, markPersonUnpaid, setSharePaid, type PersonShare } from '@/db/splits.repo';
 import { useDbQuery } from '@/db/use-db-query.hook';
@@ -67,13 +66,13 @@ export function SplitPersonScreen() {
     <ScrollView style={common.screen} contentContainerStyle={[common.content, styles.content]}>
       <Stack.Screen options={{ title: '' }} />
 
-      <Animated.View entering={FadeIn} style={styles.header}>
+      <View style={styles.header}>
         <PersonAvatar id={person.id} name={person.name} size={72} />
         <Text style={styles.name}>{person.name}</Text>
         {person.phone ? <Text style={common.rowMeta}>{formatPhone(person.phone)}</Text> : null}
         <Text style={[styles.owed, owedPaise === 0 && styles.owedZero]}>{owedPaise > 0 ? formatINR(owedPaise) : 'All paid up'}</Text>
         {owedPaise > 0 ? <Text style={common.rowMeta}>{name} owes you</Text> : null}
-      </Animated.View>
+      </View>
 
       {owedPaise > 0 ? (
         <>

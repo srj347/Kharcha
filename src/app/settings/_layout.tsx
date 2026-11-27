@@ -1,6 +1,7 @@
 import { router, Stack } from 'expo-router';
 
 import { HeaderButton } from '@/shared/components/header-button.component';
+import { stillOnOpen } from '@/shared/motion/still-on-open.component';
 import { colors } from '@/shared/styles/tokens';
 
 function close() {
@@ -14,6 +15,7 @@ function DoneButton() {
 export default function SettingsLayout() {
   return (
     <Stack
+      screenLayout={stillOnOpen}
       screenOptions={{
         headerTintColor: colors.accent,
         headerTitleStyle: { color: colors.text },

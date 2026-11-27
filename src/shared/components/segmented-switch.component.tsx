@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { SPRING } from '@/shared/motion/motion';
 import { colors } from '@/shared/styles/tokens';
 
 import { styles } from './segmented-switch.styles';
 
-const SPRING = { damping: 20, stiffness: 260, mass: 0.8 };
 const PADDING = 3;
 
 export interface SegmentOption<T extends string> {
@@ -34,7 +34,7 @@ export function SegmentedSwitch<T extends string>({ options, value, onChange, ac
   const offset = useSharedValue(index * segment);
 
   useEffect(() => {
-    offset.set(reduceMotion ? index * segment : withSpring(index * segment, SPRING));
+    offset.set(reduceMotion ? index * segment : withSpring(index * segment, SPRING.quick));
   }, [index, offset, reduceMotion, segment]);
 
   const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));

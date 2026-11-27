@@ -2,11 +2,12 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { countTransactions, daySpends } from '@/db/transactions.repo';
 import { useDbQuery } from '@/db/use-db-query.hook';
 import { useNow } from '@/shared/hooks/use-now.hook';
+import { enter, exit } from '@/shared/motion/motion';
 import { showToast } from '@/shared/toast/toast.store';
 import { dayKey } from '@/shared/utils/date';
 
@@ -56,7 +57,7 @@ export function SummaryOffer({ offer }: { offer: SummaryOfferState }) {
     setAsking(true);
     try {
       if (await turnOnDailySummary()) {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         showToast({ message: `Daily summary on · every day at ${time}` });
       } else {
         refresh();
@@ -67,9 +68,9 @@ export function SummaryOffer({ offer }: { offer: SummaryOfferState }) {
   }
 
   return (
-    <Animated.View entering={FadeInDown.springify().damping(18)} exiting={FadeOut.duration(160)} style={styles.card}>
+    <Animated.View entering={enter()} exiting={exit()} style={styles.card}>
       <Animated.View
-        entering={FadeInDown.delay(180).springify().damping(16)}
+        entering={enter(2)}
         style={styles.preview}
         accessible
         accessibilityLabel={`Daily summary preview, ${time}: ${offer.preview.title}. ${offer.preview.body}`}>

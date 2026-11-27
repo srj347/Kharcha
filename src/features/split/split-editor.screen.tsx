@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { splitCustom, splitEqually, SplitError, type SplitAmounts } from '@/db/split-math';
 import { getSplitShares, listRecentPeople, saveSplit } from '@/db/splits.repo';
@@ -12,6 +12,7 @@ import { SplitMode, type Person } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { HeaderButton } from '@/shared/components/header-button.component';
+import { enter, exit, fadeIn, layout } from '@/shared/motion/motion';
 import { colors } from '@/shared/styles/tokens';
 import { showToast } from '@/shared/toast/toast.store';
 import { formatShortDate } from '@/shared/utils/date';
@@ -25,7 +26,6 @@ import { firstName, joinNames } from './split-format';
 import { openSplitDetail } from './split-navigation';
 
 const RECENT_PEOPLE = 12;
-const SPRING = LinearTransition.springify().damping(18).stiffness(220);
 
 interface EditorParams {
   [key: string]: string | undefined;
@@ -185,7 +185,7 @@ export function SplitEditorScreen() {
       </View>
 
       <View style={styles.segment} accessibilityRole="tablist">
-        <Animated.View layout={SPRING} style={[styles.segmentThumb, mode === SplitMode.Custom ? styles.thumbRight : styles.thumbLeft]} />
+        <Animated.View layout={layout()} style={[styles.segmentThumb, mode === SplitMode.Custom ? styles.thumbRight : styles.thumbLeft]} />
         {[SplitMode.Equal, SplitMode.Custom].map((option) => (
           <Pressable
             key={option}
@@ -201,7 +201,7 @@ export function SplitEditorScreen() {
       <Text style={common.sectionTitle}>WITH</Text>
       <View style={common.group}>
         {people.map((person, index) => (
-          <Animated.View key={person.id} entering={FadeInDown.springify().damping(18)} exiting={FadeOut.duration(150)} layout={SPRING}>
+          <Animated.View key={person.id} entering={enter()} exiting={exit()} layout={layout()}>
             <View style={common.row}>
               {index > 0 ? <View style={common.divider} /> : null}
               <PersonAvatar id={person.id} name={person.name} />
@@ -209,7 +209,7 @@ export function SplitEditorScreen() {
                 {person.name}
               </Text>
               {mode === SplitMode.Equal ? (
-                <Animated.Text key={`${outcome.ok ? outcome.amounts.sharesPaise[index] : 0}`} entering={FadeIn} style={common.rowAmount}>
+                <Animated.Text key={`${outcome.ok ? outcome.amounts.sharesPaise[index] : 0}`} entering={fadeIn()} style={common.rowAmount}>
                   {outcome.ok ? formatINR(outcome.amounts.sharesPaise[index]) : '—'}
                 </Animated.Text>
               ) : (
@@ -234,7 +234,7 @@ export function SplitEditorScreen() {
           </Animated.View>
         ))}
 
-        <Animated.View layout={SPRING} style={common.row}>
+        <Animated.View layout={layout()} style={common.row}>
           {people.length > 0 ? <View style={common.divider} /> : null}
           <View style={styles.meAvatar}>
             <Text style={styles.meText}>ME</Text>
@@ -251,7 +251,7 @@ export function SplitEditorScreen() {
         </Animated.View>
       </View>
 
-      <Animated.View layout={SPRING} style={styles.addRow}>
+      <Animated.View layout={layout()} style={styles.addRow}>
         <Pressable accessibilityRole="button" onPress={addFromContacts} style={({ pressed }) => [styles.addChip, styles.addChipPrimary, pressed && styles.chipPressed]}>
           <SymbolView name="person.crop.circle.badge.plus" size={16} tintColor={colors.onAccent} />
           <Text style={styles.addChipPrimaryText}>Contacts</Text>
@@ -267,7 +267,7 @@ export function SplitEditorScreen() {
           <Text style={common.sectionTitle}>RECENT</Text>
           <View style={styles.suggestions}>
             {suggestions.map((person) => (
-              <Animated.View key={person.id} entering={FadeIn} exiting={FadeOut.duration(120)} layout={SPRING}>
+              <Animated.View key={person.id} entering={fadeIn()} exiting={exit()} layout={layout()}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Add ${person.name}`}
@@ -284,7 +284,7 @@ export function SplitEditorScreen() {
         </>
       ) : null}
 
-      <Animated.View layout={SPRING} style={styles.status}>
+      <Animated.View layout={layout()} style={styles.status}>
         <SymbolView
           name={outcome.ok ? 'checkmark.circle.fill' : 'info.circle'}
           size={16}

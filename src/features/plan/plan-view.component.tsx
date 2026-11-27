@@ -1,13 +1,14 @@
 import { SymbolView } from 'expo-symbols';
 import { useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { getPaymentMethod } from '@/db/payment-methods.repo';
 import { IncomeRepeat, type Income, type RecurringPayment } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
 import { pillLabel } from '@/features/payments/payment-format';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
+import { enter, fadeIn } from '@/shared/motion/motion';
 import { useNow } from '@/shared/hooks/use-now.hook';
 import { colors } from '@/shared/styles/tokens';
 import { addDays, dayKey, fromDayKey } from '@/shared/utils/date';
@@ -56,7 +57,7 @@ function SetupSteps({ overview }: { overview: PlanOverview }) {
   const left = steps.filter((step) => !step.done).length;
   if (left === 0) return null;
   return (
-    <Animated.View entering={FadeInDown.delay(80).springify().damping(18)} style={styles.setup}>
+    <Animated.View entering={enter()} style={styles.setup}>
       <Text style={styles.setupTitle}>{left === 3 ? 'Three steps to your real number' : `${3 - left} of 3 done`}</Text>
       {steps.map((step, index) => (
         <Pressable
@@ -116,7 +117,7 @@ function Templates() {
 
 function EmptyPlan({ overview }: { overview: PlanOverview }) {
   return (
-    <Animated.View entering={FadeIn.duration(300)} style={styles.empty}>
+    <Animated.View entering={fadeIn()} style={styles.empty}>
       <View style={styles.emptyBadge}>
         <SymbolView name="calendar.badge.clock" size={30} tintColor={colors.accent} />
       </View>

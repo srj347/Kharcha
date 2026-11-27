@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { openAppDatabase } from '@/db/expo-adapter';
 import { setUpReminderHandling } from '@/features/plan/plan-reminders';
+import { stillOnOpen } from '@/shared/motion/still-on-open.component';
 import { styles } from '@/shared/styles/root.styles';
 import { colors, schemeColors } from '@/shared/styles/tokens';
 import { ToastHost } from '@/shared/toast/toast.component';
@@ -59,7 +60,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="auto" />
       <ThemeProvider value={theme}>
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack screenOptions={{ headerShown: false }} screenLayout={stillOnOpen}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="entry"

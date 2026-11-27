@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import { ActionSheetIOS, Alert, Linking, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import {
   countExpensesFor,
@@ -23,6 +23,7 @@ import { useDbQuery } from '@/db/use-db-query.hook';
 import { HeaderButton } from '@/shared/components/header-button.component';
 import { ListRow } from '@/shared/components/list-row.component';
 import { useNow } from '@/shared/hooks/use-now.hook';
+import { fadeIn } from '@/shared/motion/motion';
 import { colors, tintColors } from '@/shared/styles/tokens';
 import { showToast } from '@/shared/toast/toast.store';
 import { dayKey, formatShortDate } from '@/shared/utils/date';
@@ -43,7 +44,7 @@ import { buildShareText, formatCardNumber, isCard, isExpired, KIND_LABELS, maske
 import { styles } from './payment-method.styles';
 import { deletePaymentMethod } from './payment-methods.service';
 import { openPaymentEditor, openPerkEditor } from './payment-navigation';
-import { PressableScale } from './pressable-scale.component';
+import { PressableScale } from '@/shared/components/pressable-scale.component';
 import { shareOnWhatsApp, shareText } from './share-payment';
 import { usePaymentReveal } from './use-payment-reveal.hook';
 import { WhatsAppIcon } from './whatsapp-icon.component';
@@ -175,7 +176,7 @@ export function PaymentMethodScreen() {
       return;
     }
     const loaded = await unlock(`Show ${current.label}`);
-    if (loaded) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (loaded) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
 
   async function copyField(field: Field) {
@@ -222,7 +223,7 @@ export function PaymentMethodScreen() {
       await edit();
       return;
     }
-    if (await revealPin()) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (await revealPin()) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }
 
   function openPerk(perk: PaymentPerk) {
@@ -258,7 +259,7 @@ export function PaymentMethodScreen() {
   async function add(source: AttachmentSource) {
     try {
       const added = await addAttachments(current.id, source);
-      if (added.length > 0) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (added.length > 0) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (error: unknown) {
       if (error instanceof CameraPermissionError) {
         Alert.alert('Camera is off for Kharcha', 'Turn on the camera for Kharcha in Settings to take a photo.', [
@@ -331,14 +332,14 @@ export function PaymentMethodScreen() {
       contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: method.label, headerRight: EditButton }} />
 
-      <Animated.View entering={FadeInDown.springify().damping(18)}>
+      <View>
         <PressableScale
           accessibilityLabel={`${method.label}, ${KIND_LABELS[method.kind]}`}
           accessibilityHint={hasSecret ? (unlocked ? 'Hides the full number' : 'Shows the full number after Face ID') : undefined}
           onPress={() => void toggleReveal()}>
           <PaymentCard method={method} number={unlocked ? secret?.number : null} cvv={unlocked ? secret?.cvv : null} isDefault={isDefault} />
         </PressableScale>
-      </Animated.View>
+      </View>
 
       {hasSecret || shareable ? (
         <View style={styles.actionRow}>
@@ -421,7 +422,7 @@ export function PaymentMethodScreen() {
               style={({ pressed }) => [styles.fieldRow, index > 0 && styles.fieldDivider, pressed && styles.fieldPressed]}>
               <View style={styles.fieldText}>
                 <Text style={styles.fieldLabel}>{field.label}</Text>
-                <Animated.Text key={`${field.label}-${unlocked}`} entering={FadeIn.duration(220)} style={styles.fieldValue} selectable={false}>
+                <Animated.Text key={`${field.label}-${unlocked}`} entering={fadeIn()} style={styles.fieldValue} selectable={false}>
                   {field.value}
                 </Animated.Text>
               </View>
@@ -441,7 +442,7 @@ export function PaymentMethodScreen() {
             style={({ pressed }) => [styles.fieldRow, pressed && styles.fieldPressed]}>
             <View style={styles.fieldText}>
               <Text style={styles.fieldLabel}>ATM PIN · Face ID each time · never shared</Text>
-              <Animated.Text key={pin ? 'pin-shown' : 'pin-hidden'} entering={FadeIn.duration(220)} style={[styles.fieldValue, !hasPin && styles.fieldMuted]}>
+              <Animated.Text key={pin ? 'pin-shown' : 'pin-hidden'} entering={fadeIn()} style={[styles.fieldValue, !hasPin && styles.fieldMuted]}>
                 {pin ?? (hasPin ? '••••' : 'Not saved')}
               </Animated.Text>
             </View>
@@ -465,7 +466,7 @@ export function PaymentMethodScreen() {
           <Text style={styles.sectionTitle}>BENEFITS</Text>
           <View style={styles.perkGrid}>
             {benefits.map((perk, index) => (
-              <Animated.View key={perk.id} entering={FadeIn.delay(index * 40)} style={styles.perkCell}>
+              <Animated.View key={perk.id} entering={fadeIn()} style={styles.perkCell}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${perk.headline}, ${perk.detail}`}
@@ -540,7 +541,7 @@ export function PaymentMethodScreen() {
           <Text style={styles.sectionTitle}>ATTACHMENTS</Text>
           <View style={styles.attachments}>
             {attachments.map((attachment, index) => (
-              <Animated.View key={attachment.id} entering={FadeIn.delay(index * 40)} style={styles.attachmentCell}>
+              <Animated.View key={attachment.id} entering={fadeIn()} style={styles.attachmentCell}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={attachment.name}
@@ -559,7 +560,7 @@ export function PaymentMethodScreen() {
                   )}
                   {/* A photo of a card shows its number, so it stays covered until Face ID. */}
                   {!unlocked && isImage(attachment) ? (
-                    <Animated.View entering={FadeIn.duration(150)} style={styles.attachmentCover}>
+                    <Animated.View entering={fadeIn()} style={styles.attachmentCover}>
                       <SymbolView name="lock.fill" size={18} tintColor={colors.textMuted} />
                     </Animated.View>
                   ) : null}

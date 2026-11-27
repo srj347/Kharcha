@@ -120,7 +120,7 @@ function promptBillAmount(bill: CardBill) {
             return;
           }
           setCardBillAmount(bill.method.id, bill.dueOn, amountPaise);
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           void syncPlanReminders();
         },
       },

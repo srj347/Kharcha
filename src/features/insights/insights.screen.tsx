@@ -2,18 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import { Pressable, View, type ScrollViewInstance } from 'react-native';
-import Animated, {
-  Easing,
-  Extrapolation,
-  FadeInLeft,
-  FadeInRight,
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  ZoomIn,
-  ZoomOut,
-} from 'react-native-reanimated';
+import Animated, { Extrapolation, interpolate, LayoutAnimationConfig, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getSetting, setSetting } from '@/db/app-settings.repo';
@@ -22,6 +11,7 @@ import { useFeature } from '@/features/flags/use-feature.hook';
 import { chooseWhatToAdd } from '@/features/plan/plan-navigation';
 import { PlanView } from '@/features/plan/plan-view.component';
 import { SegmentedSwitch, type SegmentOption } from '@/shared/components/segmented-switch.component';
+import { exit, fadeIn } from '@/shared/motion/motion';
 import { colors } from '@/shared/styles/tokens';
 
 import { styles } from './insights.styles';
@@ -29,7 +19,6 @@ import { SpentView } from './spent-view.component';
 
 const TAB_BAR_SPACE = 96;
 const VIEW_KEY = 'insights.view';
-const ENTER_MS = 280;
 
 export enum InsightsView {
   Spent = 'spent',
@@ -82,8 +71,6 @@ export function InsightsScreen() {
   });
   const ruleStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.get(), [0, 16], [0, 1], Extrapolation.CLAMP) }));
 
-  const entering = (shown === InsightsView.Plan ? FadeInRight : FadeInLeft).duration(ENTER_MS).easing(Easing.out(Easing.cubic));
-
   return (
     // With no switch above the page, the frame itself keeps the status bar
     // space (see TabScrollView for why the ScrollView padding must not).
@@ -93,7 +80,7 @@ export function InsightsScreen() {
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
           <SegmentedSwitch options={OPTIONS} value={shown} onChange={choose} accessibilityLabel="Insights view" />
           {shown === InsightsView.Plan ? (
-            <Animated.View entering={ZoomIn.springify().damping(16)} exiting={ZoomOut.duration(140)}>
+            <Animated.View entering={fadeIn()} exiting={exit()}>
               <Pressable accessibilityRole="button" accessibilityLabel="Add to your plan" onPress={chooseWhatToAdd} style={styles.addButton}>
                 <SymbolView name="plus" size={18} weight="bold" tintColor={colors.onAccent} />
               </Pressable>
@@ -110,13 +97,18 @@ export function InsightsScreen() {
         contentInsetAdjustmentBehavior="never"
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingTop: 12, paddingBottom: insets.bottom + TAB_BAR_SPACE }]}>
+        {/* A switch is a crossfade in place: the old view fades out over the
+            new one, and nothing inside the new view replays its entrance. */}
         <Animated.View
           key={shown}
-          entering={entering}
+          entering={fadeIn()}
+          exiting={exit()}
           onLayout={(event) => {
             planY.current = event.nativeEvent.layout.y;
           }}>
-          {shown === InsightsView.Plan ? <PlanView onShowSpent={() => choose(InsightsView.Spent)} onScrollTo={scrollToPlan} /> : <SpentView />}
+          <LayoutAnimationConfig skipEntering>
+            {shown === InsightsView.Plan ? <PlanView onShowSpent={() => choose(InsightsView.Spent)} onScrollTo={scrollToPlan} /> : <SpentView />}
+          </LayoutAnimationConfig>
         </Animated.View>
       </Animated.ScrollView>
     </View>

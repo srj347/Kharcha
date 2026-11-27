@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { SPRING } from '@/shared/motion/motion';
 import { colors } from '@/shared/styles/tokens';
 
 import { getToast, hideToast, subscribeToast, type ToastState } from './toast.store';
@@ -52,7 +53,7 @@ function ToastCard({ toast }: { toast: ToastState }) {
           if (finished) scheduleOnRN(hideToast);
         });
       } else {
-        translateY.value = withSpring(0);
+        translateY.value = withSpring(0, SPRING.standard);
       }
     },
   });
@@ -69,7 +70,7 @@ function ToastCard({ toast }: { toast: ToastState }) {
 
   return (
     <Animated.View
-      entering={FadeInUp.duration(180)}
+      entering={FadeInUp.springify(SPRING.standard.duration).dampingRatio(1)}
       exiting={FadeOutUp.duration(160)}
       pointerEvents="box-none"
       style={[styles.wrapper, { top: insets.top + TOP_OFFSET }]}>

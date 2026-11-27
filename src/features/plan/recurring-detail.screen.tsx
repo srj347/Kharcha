@@ -3,7 +3,6 @@ import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { getPaymentMethod } from '@/db/payment-methods.repo';
 import { getRecurring, listOccurrences } from '@/db/plan.repo';
@@ -90,7 +89,7 @@ function DetailRow({ symbol, label, value, onPress, onLongPress, first, locked }
 
 async function copy(label: string, value: string) {
   await Clipboard.setStringAsync(value);
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   showToast({ message: `${label} copied` });
 }
 
@@ -178,7 +177,7 @@ export function RecurringDetailScreen() {
     <ScrollView contentInsetAdjustmentBehavior="automatic" style={styles.scroll} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: recurring.name, headerRight: () => <HeaderButton label="Edit" onPress={() => openRecurringEditor({ id })} /> }} />
 
-      <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.hero}>
+      <View style={styles.hero}>
         <CategoryIcon icon={recurring.icon} tint={recurring.tint} />
         <Text style={styles.heroAmount}>
           {recurring.amountVaries ? '≈ ' : ''}
@@ -208,10 +207,10 @@ export function RecurringDetailScreen() {
             <Text style={styles.primaryText}>Mark {shortDay(due.dueOn, todayKey)} paid</Text>
           </Pressable>
         ) : null}
-      </Animated.View>
+      </View>
 
       {fraction !== null ? (
-        <Animated.View entering={FadeIn.delay(100)} style={styles.card}>
+        <View style={styles.card}>
           <View style={styles.progressTop}>
             <Text style={styles.progressTitle}>
               {paid} of {recurring.paymentsCount} paid
@@ -230,7 +229,7 @@ export function RecurringDetailScreen() {
             ))}
           </View>
           {isLoan && outstanding === null ? <Text style={styles.footnote}>Add the loan amount and interest rate to see what is left to repay.</Text> : null}
-        </Animated.View>
+        </View>
       ) : null}
 
       {details.length > 0 ? (

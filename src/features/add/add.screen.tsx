@@ -21,6 +21,7 @@ import { splitToParams } from '@/features/split/sentence-split';
 import { openSentenceSplit } from '@/features/split/split-navigation';
 import { useVoiceCapture } from '@/features/voice/use-voice-capture.hook';
 import { VoicePanel } from '@/features/voice/voice-panel.component';
+import { useCountUp } from '@/shared/hooks/use-count-up.hook';
 import { useNow } from '@/shared/hooks/use-now.hook';
 import { colors } from '@/shared/styles/tokens';
 import { dayKey } from '@/shared/utils/date';
@@ -68,7 +69,8 @@ export function AddScreen() {
   const isFocused = useIsFocused();
   const appActive = useAppIsActive();
   const today = dayKey(useNow());
-  const todayTotal = useDbQuery(() => dayTotal(today), `today-${today}`);
+  // Rolls to the new total when an expense is saved or undone.
+  const todayTotal = useCountUp(useDbQuery(() => dayTotal(today), `today-${today}`));
   const categories = useDbQuery(() => listCategories(), 'add-categories');
   const [hint, setHint] = useState<string | null>(null);
   const [modelHint, setModelHint] = useState<string | null>(null);
@@ -153,6 +155,7 @@ export function AddScreen() {
           transcript={voice.transcript}
           problem={voice.problem}
           hint={hint}
+          level={voice.level}
           onPause={voice.pause}
           onListen={voice.listen}
           onType={openKeypad}

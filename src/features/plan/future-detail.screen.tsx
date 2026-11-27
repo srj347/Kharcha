@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { getActivity } from '@/db/activities.repo';
 import { futureSpend, getFutureExpense, listIncomes, setFutureDone } from '@/db/plan.repo';
@@ -98,7 +97,7 @@ export function FutureDetailScreen() {
 
   function toggleDone() {
     setFutureDone(future.id, done ? null : todayKey);
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     void syncPlanReminders();
   }
 
@@ -111,7 +110,7 @@ export function FutureDetailScreen() {
     <ScrollView contentInsetAdjustmentBehavior="automatic" style={styles.scroll} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: future.name, headerRight: () => <HeaderButton label="Edit" onPress={() => openFutureEditor({ id })} /> }} />
 
-      <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.hero}>
+      <View style={styles.hero}>
         <ProgressRing fraction={fraction} icon={future.icon} tint={future.tint} size={112} />
         <Text style={styles.saved}>{formatINR(savedPaise)}</Text>
         <Text style={styles.of}>set aside of {formatINR(future.amountPaise)}</Text>
@@ -122,9 +121,9 @@ export function FutureDetailScreen() {
           </Text>
         </View>
         <Text style={[styles.status, passed && !done && styles.statusWarn]}>{status}</Text>
-      </Animated.View>
+      </View>
 
-      <Animated.View entering={FadeIn.delay(100)} style={styles.stats}>
+      <View style={styles.stats}>
         <View style={styles.stat}>
           <Text style={styles.statValue}>{formatINR(leftToSave)}</Text>
           <Text style={styles.statLabel}>Still to set aside</Text>
@@ -133,7 +132,7 @@ export function FutureDetailScreen() {
           <Text style={styles.statValue}>{formatINR(spentPaise)}</Text>
           <Text style={styles.statLabel}>Spent on it</Text>
         </View>
-      </Animated.View>
+      </View>
 
       {!done ? (
         <Pressable accessibilityRole="button" onPress={logPayment} style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed]}>

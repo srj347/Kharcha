@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { getSplitShares, getSplitSummary, removeSplit, setSharePaid } from '@/db/splits.repo';
 import { SplitMode, type SplitShare } from '@/db/types';
@@ -88,7 +88,7 @@ export function SplitDetailScreen() {
     <ScrollView style={common.screen} contentContainerStyle={[common.content, styles.content]}>
       <Stack.Screen options={{ title: 'Split', headerRight: () => <HeaderButton label="Edit" onPress={() => openSplitEditor(expense.id)} /> }} />
 
-      <Animated.View entering={FadeIn} style={styles.card}>
+      <View style={styles.card}>
         <View style={styles.cardTop}>
           <CategoryIcon icon={expense.categoryIcon} tint={expense.categoryTint} />
           <View style={common.rowText}>
@@ -113,7 +113,7 @@ export function SplitDetailScreen() {
         <View style={common.progressTrack}>
           <Animated.View style={[common.progressFill, { width: `${(summary.paidCount / Math.max(summary.peopleCount, 1)) * 100}%` }]} />
         </View>
-      </Animated.View>
+      </View>
 
       <Text style={common.sectionTitle}>PEOPLE</Text>
       <View style={common.group}>

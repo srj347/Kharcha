@@ -69,7 +69,7 @@ export function ActivityEditorScreen() {
       if (existing) updateActivity(existing.id, input);
       else id = createActivity(input).id;
       if (id && ongoing !== wasOngoing) setOngoingActivity(ongoing ? id : null);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       close();
     } catch (error: unknown) {
       const message = error instanceof ActivityNameError ? error.message : 'The activity could not be saved.';
@@ -80,7 +80,7 @@ export function ActivityEditorScreen() {
   function toggleDone() {
     if (!existing) return;
     setActivityDone(existing.id, !isDone);
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     close();
   }
 

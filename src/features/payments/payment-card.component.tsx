@@ -1,8 +1,9 @@
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { CardNetwork, PaymentKind, type CategoryTint, type PaymentMethod } from '@/db/types';
+import { fadeIn } from '@/shared/motion/motion';
 import { cardColors, tintColors } from '@/shared/styles/tokens';
 
 import { styles } from './payment-card.styles';
@@ -82,7 +83,7 @@ export function PaymentCard({ method, number, cvv, isDefault = false }: PaymentC
           </Text>
         ) : (
           // The key changes on reveal, so the new digits fade in.
-          <Animated.Text key={number ? 'shown' : 'hidden'} entering={FadeIn.duration(260)} style={styles.number} numberOfLines={1} adjustsFontSizeToFit>
+          <Animated.Text key={number ? 'shown' : 'hidden'} entering={fadeIn()} style={styles.number} numberOfLines={1} adjustsFontSizeToFit>
             {numberText || (card ? '••••  ••••  ••••  ••••' : '••••')}
           </Animated.Text>
         )}

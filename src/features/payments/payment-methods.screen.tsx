@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useState } from 'react';
 import { ActionSheetIOS, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { getDefaultPaymentMethodId, listPaymentMethods, setDefaultPaymentMethodId } from '@/db/payment-methods.repo';
 import { PaymentKind, type PaymentMethod } from '@/db/types';
@@ -11,6 +11,7 @@ import { useDbQuery } from '@/db/use-db-query.hook';
 import { HeaderButton } from '@/shared/components/header-button.component';
 import { ListRow } from '@/shared/components/list-row.component';
 import { useNow } from '@/shared/hooks/use-now.hook';
+import { enter, fadeIn } from '@/shared/motion/motion';
 import { cardColors, colors, tintColors } from '@/shared/styles/tokens';
 import { formatShortDate } from '@/shared/utils/date';
 
@@ -21,7 +22,6 @@ import { groupByBank, matchesSearch } from './payment-groups';
 import { chooseKindToAdd, openPaymentEditor, openPaymentMethod } from './payment-navigation';
 import { styles } from './payment-methods.styles';
 
-const STAGGER_MS = 50;
 const ADD_TILES = [PaymentKind.CreditCard, PaymentKind.DebitCard, PaymentKind.BankAccount, PaymentKind.Upi];
 
 function AddButton() {
@@ -172,7 +172,7 @@ export function PaymentMethodsScreen() {
       />
 
       {onlyCash ? (
-        <Animated.View entering={FadeInDown.duration(380)} style={styles.empty}>
+        <Animated.View entering={enter()} style={styles.empty}>
           <Text style={styles.emptyTitle}>Your cards, one tap away</Text>
           <Text style={styles.emptyText}>
             Save your cards, bank accounts and UPI IDs once. When someone asks for them, share them on WhatsApp in two taps.
@@ -201,7 +201,7 @@ export function PaymentMethodsScreen() {
               const urgent = bill.days <= DUE_URGENT_DAYS;
               const palette = tintColors.orange;
               return (
-                <Animated.View key={bill.method.id} entering={FadeInDown.delay(index * STAGGER_MS)}>
+                <Animated.View key={bill.method.id} entering={enter(index)}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`${bill.method.label}, due ${formatShortDate(bill.due, now)}, ${relativeDays(bill.days)}`}
@@ -226,7 +226,7 @@ export function PaymentMethodsScreen() {
         : groups.map((group, index) => {
             const open = searching || !collapsed.has(group.key);
             return (
-              <Animated.View key={group.key} entering={FadeInDown.delay(index * STAGGER_MS)}>
+              <Animated.View key={group.key} entering={enter(index)}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ expanded: open }}
@@ -240,7 +240,7 @@ export function PaymentMethodsScreen() {
                   {searching ? null : <SymbolView name={open ? 'chevron.down' : 'chevron.right'} size={12} weight="semibold" tintColor={colors.textMuted} />}
                 </Pressable>
                 {open ? (
-                  <Animated.View entering={FadeIn.duration(180)} style={styles.group}>
+                  <Animated.View entering={fadeIn()} style={styles.group}>
                     {group.methods.map((method, row) => (
                       <MethodRow key={method.id} method={method} isDefault={method.id === defaultId} first={row === 0} bill={bills.get(method.id) ?? null} now={now} />
                     ))}

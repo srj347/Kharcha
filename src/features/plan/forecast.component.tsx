@@ -1,7 +1,10 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
-import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+
+import { fadeIn } from '@/shared/motion/motion';
+import { useSpringValue } from '@/shared/motion/use-seen-value.hook';
 
 import { formatINR } from '@/shared/utils/money';
 
@@ -27,24 +30,21 @@ function toColumns(forecast: ForecastMonth[], usualSpendPaise: number | null): C
   });
 }
 
-function GrowingPart({ height, color, delay, faded }: { height: number; color: ColorValue; delay: number; faded?: boolean }) {
-  const reduceMotion = useReducedMotion();
-  const value = useSharedValue(reduceMotion ? height : 0);
-  useEffect(() => {
-    value.set(reduceMotion ? height : withDelay(delay, withTiming(height, { duration: 600, easing: Easing.out(Easing.cubic) })));
-  }, [delay, height, reduceMotion, value]);
+// One part of a month's bar. It moves from the old height to the new one
+// when the numbers change; on first show it is already in place.
+function BarPart({ height, color, faded }: { height: number; color: ColorValue; faded?: boolean }) {
+  const value = useSpringValue(height);
   const animatedStyle = useAnimatedStyle(() => ({ height: value.get() }));
   return <Animated.View style={[styles.part, { backgroundColor: color }, faded && styles.faded, animatedStyle]} />;
 }
 
-function Bar({ column, scale, index, selected, onPress }: { column: Column; scale: number; index: number; selected: boolean; onPress: () => void }) {
+function Bar({ column, scale, selected, onPress }: { column: Column; scale: number; selected: boolean; onPress: () => void }) {
   const { month, spendPaise, leftPaise, isCurrent } = column;
   const px = (paise: number) => Math.max(0, Math.round(paise * scale));
   const committed = px(month.committedPaise);
   const spend = px(spendPaise);
   const free = px(Math.max(0, leftPaise));
   const over = leftPaise < 0;
-  const delay = 80 + index * 70;
   return (
     <Pressable
       accessibilityRole="button"
@@ -55,9 +55,9 @@ function Bar({ column, scale, index, selected, onPress }: { column: Column; scal
       <View style={[styles.track, selected && styles.trackSelected]}>
         <View style={styles.stack}>
           {over ? <View style={styles.overCap} /> : null}
-          <GrowingPart height={free} color={FLOW_COLORS.free} delay={delay + 160} />
-          <GrowingPart height={spend} color={FLOW_COLORS.spent} delay={delay + 80} faded={!isCurrent} />
-          <GrowingPart height={committed} color={FLOW_COLORS.recurring} delay={delay} />
+          <BarPart height={free} color={FLOW_COLORS.free} />
+          <BarPart height={spend} color={FLOW_COLORS.spent} faded={!isCurrent} />
+          <BarPart height={committed} color={FLOW_COLORS.recurring} />
         </View>
       </View>
       <Text style={[styles.monthLabel, selected && styles.monthSelected]}>{isCurrent ? 'Now' : monthShort(month.period.start)}</Text>
@@ -83,7 +83,7 @@ export function Forecast({ forecast, usualSpendPaise, todayKey }: { forecast: Fo
 
   return (
     <View style={styles.card}>
-      <Animated.View key={selected} entering={FadeIn.duration(180)} style={styles.detail}>
+      <Animated.View key={selected} entering={fadeIn()} style={styles.detail}>
         <Text style={styles.detailTitle}>{chosen.isCurrent ? 'This month' : periodLabel(month.period.start, month.period.end, todayKey)}</Text>
         <Text style={[styles.detailAmount, chosen.leftPaise < 0 && styles.leftOver]}>
           {chosen.leftPaise < 0 ? `${formatINR(-chosen.leftPaise)} short` : `${formatINR(chosen.leftPaise)} left`}
@@ -99,7 +99,6 @@ export function Forecast({ forecast, usualSpendPaise, todayKey }: { forecast: Fo
             key={column.month.period.start}
             column={column}
             scale={scale}
-            index={index}
             selected={index === selected}
             onPress={() => {
               void Haptics.selectionAsync();

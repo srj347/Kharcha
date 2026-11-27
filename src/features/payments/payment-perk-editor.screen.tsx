@@ -3,11 +3,12 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { addPaymentPerk, getPaymentPerk, PaymentPerkError, updatePaymentPerk } from '@/db/payment-methods.repo';
 import { PerkKind } from '@/db/types';
 import { HeaderButton } from '@/shared/components/header-button.component';
+import { fadeIn } from '@/shared/motion/motion';
 import { colors } from '@/shared/styles/tokens';
 import { dayKey } from '@/shared/utils/date';
 
@@ -50,7 +51,7 @@ export function PaymentPerkEditorScreen() {
     try {
       if (existing) updatePaymentPerk(existing.id, input);
       else addPaymentPerk(methodId, input);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       close();
     } catch (error: unknown) {
       if (error instanceof PaymentPerkError) {
@@ -132,7 +133,7 @@ export function PaymentPerkEditorScreen() {
         </Text>
 
         {kind === PerkKind.Offer ? (
-          <Animated.View entering={FadeIn.duration(200)}>
+          <Animated.View entering={fadeIn()}>
             <View style={styles.switchRow}>
               <View style={styles.switchText}>
                 <Text style={styles.switchLabel}>Has an end date</Text>

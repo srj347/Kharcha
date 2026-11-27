@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View, type TextInputProps } from 'react-native';
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import {
   getDefaultPaymentMethodId,
@@ -14,6 +14,7 @@ import {
 } from '@/db/payment-methods.repo';
 import { CardNetwork, CATEGORY_TINTS, PaymentKind, type CategoryTint } from '@/db/types';
 import { HeaderButton } from '@/shared/components/header-button.component';
+import { fadeIn, layout } from '@/shared/motion/motion';
 import { cardColors, colors } from '@/shared/styles/tokens';
 
 import { NetworkMark, PaymentCard } from './payment-card.component';
@@ -102,7 +103,7 @@ function Field({ label, error, trailing, style, inputRef, ...input }: FieldProps
         {trailing}
       </View>
       {error ? (
-        <Animated.Text entering={FadeIn} style={styles.errorText}>
+        <Animated.Text entering={fadeIn()} style={styles.errorText}>
           {error}
         </Animated.Text>
       ) : null}
@@ -249,7 +250,7 @@ export function PaymentMethodEditorScreen() {
       const saved = await savePaymentMethod(existing?.id ?? null, input, secret);
       if (isDefault) setDefaultPaymentMethodId(saved.id);
       else if (wasDefault) setDefaultPaymentMethodId(null);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       close();
     } catch (error: unknown) {
       setSaving(false);
@@ -295,7 +296,7 @@ export function PaymentMethodEditorScreen() {
         options={{ title: existing ? `Edit ${KIND_LABELS[kind].toLowerCase()}` : 'New payment method', headerLeft: CancelButton, headerRight: SaveButton }}
       />
 
-      <Animated.View layout={LinearTransition.springify().damping(18)}>
+      <Animated.View layout={layout()}>
         <PaymentCard method={preview} number={digits ? number : null} isDefault={isDefault} />
       </Animated.View>
 
@@ -340,7 +341,7 @@ export function PaymentMethodEditorScreen() {
         </ScrollView>
       ) : null}
 
-      <Animated.View key={kind} entering={FadeIn.duration(200)} style={styles.form}>
+      <Animated.View key={kind} entering={fadeIn()} style={styles.form}>
         {card ? (
           <>
             <Field

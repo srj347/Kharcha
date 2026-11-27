@@ -1,11 +1,11 @@
 import { SymbolView } from 'expo-symbols';
-import { useEffect } from 'react';
 import { useColorScheme, View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { CategoryTint } from '@/db/types';
 import { toCategorySymbol } from '@/shared/constants/category-icons';
+import { useSpringValue } from '@/shared/motion/use-seen-value.hook';
 import { tintSchemes } from '@/shared/styles/tokens';
 
 import { styles } from './progress-ring.styles';
@@ -19,18 +19,13 @@ interface ProgressRingProps {
   size?: number;
 }
 
-// How much of a future expense is set aside, drawn round its icon.
+// How much of a future expense is set aside, drawn round its icon. It moves
+// when more is set aside; on first show it is already in place.
 export function ProgressRing({ fraction, icon, tint, size = 52 }: ProgressRingProps) {
-  const reduceMotion = useReducedMotion();
   const stroke = Math.max(4, size / 11);
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const target = Math.min(1, Math.max(0, fraction));
-  const progress = useSharedValue(reduceMotion ? target : 0);
-
-  useEffect(() => {
-    progress.set(reduceMotion ? target : withDelay(150, withTiming(target, { duration: 800, easing: Easing.out(Easing.cubic) })));
-  }, [progress, reduceMotion, target]);
+  const progress = useSpringValue(Math.min(1, Math.max(0, fraction)));
 
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: circumference * (1 - progress.get()) }));
   const [background, foreground] = tintSchemes[tint][useColorScheme() === 'dark' ? 'dark' : 'light'];

@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getPerson, getSplitShares, getSplitSummary, listPersonShares } from '@/db/splits.repo';
@@ -99,7 +99,7 @@ export function SplitShareScreen() {
     try {
       const shared = await shareCardImage(card, model.message);
       if (shared) {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         showToast({ message: 'Sent. The message is on your clipboard too, if the chat needs it.' });
         close();
       }
@@ -124,9 +124,9 @@ export function SplitShareScreen() {
     <View style={common.screen}>
       <Stack.Screen options={{ title: recipient ? `Send to ${recipient}` : 'Share the split', headerLeft: () => <HeaderButton label="Done" onPress={close} /> }} />
       <ScrollView contentContainerStyle={[common.content, styles.content]}>
-        <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.preview}>
+        <View style={styles.preview}>
           <ShareCard ref={card} model={model} payee={payee} />
-        </Animated.View>
+        </View>
 
         {payee ? (
           <Pressable accessibilityRole="button" onPress={chooseCollectMethod} style={({ pressed }) => [styles.payeeRow, pressed && styles.pressed]}>

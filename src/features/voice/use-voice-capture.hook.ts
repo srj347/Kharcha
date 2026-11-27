@@ -1,10 +1,20 @@
 import { ExpoSpeechRecognitionModule, TaskHintIOS, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useSharedValue, withSpring } from 'react-native-reanimated';
+
+import { SPRING } from '@/shared/motion/motion';
 
 import { voiceInputBlockedInSimulator } from './simulator-voice';
 import { contextualWords, nextListeningStep, TICK_MS, type ListeningClock } from './voice-timing';
 
 const LANGUAGE = 'en-IN';
+// The recognizer reports input volume from -2 to 10; below 0 is not audible.
+const QUIET_VOLUME = 0;
+const LOUD_VOLUME = 10;
+
+function toLevel(volume: number): number {
+  return Math.min(1, Math.max(0, (volume - QUIET_VOLUME) / (LOUD_VOLUME - QUIET_VOLUME)));
+}
 
 export enum VoiceStatus {
   Idle = 'idle', // not listening; "Tap to talk"
@@ -25,6 +35,8 @@ export function useVoiceCapture({ active, categories, onSentence }: UseVoiceCapt
   const [status, setStatus] = useState<VoiceStatus>(VoiceStatus.Idle);
   const [transcript, setTranscript] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  // How loud the voice is, 0 to 1, for the ring round the mic.
+  const level = useSharedValue(0);
   const clock = useRef<ListeningClock | null>(null);
   // Listening starts by itself once per focus or foreground; after a timeout
   // or a pause, only a tap starts it again.
@@ -64,6 +76,7 @@ export function useVoiceCapture({ active, categories, onSentence }: UseVoiceCapt
         addsPunctuation: false,
         contextualStrings: contextualWords(categories),
         iosTaskHint: TaskHintIOS.dictation,
+        volumeChangeEventOptions: { enabled: true },
       });
     } catch (error: unknown) {
       console.warn('[voice] start failed', error);
@@ -74,6 +87,7 @@ export function useVoiceCapture({ active, categories, onSentence }: UseVoiceCapt
 
   function stopRecognition() {
     clock.current = null;
+    level.set(withSpring(0, SPRING.quick));
     ExpoSpeechRecognitionModule.abort();
   }
 
@@ -114,6 +128,10 @@ export function useVoiceCapture({ active, categories, onSentence }: UseVoiceCapt
       clock.current = { ...clock.current, transcript: text, lastHeardAt: Date.now() };
       setTranscript(text);
     }
+  });
+
+  useSpeechRecognitionEvent('volumechange', (event) => {
+    if (clock.current) level.set(withSpring(toLevel(event.value), SPRING.quick));
   });
 
   useSpeechRecognitionEvent('error', (event) => {
@@ -185,5 +203,5 @@ export function useVoiceCapture({ active, categories, onSentence }: UseVoiceCapt
 
   // After each sentence the hook listens again by itself (the 8 s idle rule
   // then stops it), so the user can say several expenses in a row.
-  return { status, transcript, problem, pause, listen };
+  return { status, transcript, problem, level, pause, listen };
 }
