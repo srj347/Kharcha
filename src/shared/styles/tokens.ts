@@ -8,14 +8,23 @@ function dynamic(light: string, dark: string): ColorValue {
   return Platform.OS === 'ios' ? DynamicColorIOS({ light, dark }) : light;
 }
 
+// Plain values for each scheme. The navigation theme needs plain strings, and
+// it sets the native header's light or dark style.
+export const schemeColors = {
+  light: { background: '#F7F7F4', text: '#15171A', accent: '#1E6B52' },
+  dark: { background: '#111214', text: '#F2F2EE', accent: '#4FB58E' },
+} as const;
+
 export const colors = {
-  background: dynamic('#F7F7F4', '#111214'),
+  background: dynamic(schemeColors.light.background, schemeColors.dark.background),
   surface: dynamic('#FFFFFF', '#1C1D20'),
   surfaceMuted: dynamic('#EDEDE8', '#26282C'),
-  text: dynamic('#15171A', '#F2F2EE'),
+  // A control that sits on surfaceMuted, like a switch thumb: lighter than its track in both schemes.
+  raised: dynamic('#FFFFFF', '#3A3C42'),
+  text: dynamic(schemeColors.light.text, schemeColors.dark.text),
   textMuted: dynamic('#60656D', '#A3A8AF'),
   border: dynamic('#E4E4DE', '#2E3034'),
-  accent: dynamic('#1E6B52', '#4FB58E'),
+  accent: dynamic(schemeColors.light.accent, schemeColors.dark.accent),
   accentSoft: dynamic('#E3EFE9', '#1B3229'),
   onAccent: dynamic('#FFFFFF', '#0B1F17'),
   listening: dynamic('#C2410C', '#FB8B5B'),
@@ -26,15 +35,37 @@ export const colors = {
   scrim: 'rgba(0, 0, 0, 0.35)',
 } as const;
 
-export const tintColors: Record<CategoryTint, { background: ColorValue; foreground: ColorValue }> = {
-  green: { background: dynamic('#E3EFE9', '#1B3229'), foreground: dynamic('#1E6B52', '#6FCBA5') },
-  amber: { background: dynamic('#F6EBDD', '#3A2A17'), foreground: dynamic('#8A4B12', '#F0B46F') },
-  blue: { background: dynamic('#E6EBF7', '#1C2540'), foreground: dynamic('#2F4FB0', '#8EA8F5') },
-  purple: { background: dynamic('#EEE6F4', '#2D2238'), foreground: dynamic('#6B3F8F', '#C9A2EC') },
-  slate: { background: dynamic('#E9ECEF', '#25292E'), foreground: dynamic('#3F4752', '#B3BCC8') },
-  rose: { background: dynamic('#F8E5E8', '#3A1E25'), foreground: dynamic('#A3324A', '#F29AAE') },
-  teal: { background: dynamic('#E0F1F1', '#163131'), foreground: dynamic('#1D6B6B', '#74D1D1') },
-  orange: { background: dynamic('#FBE9DE', '#3B2418'), foreground: dynamic('#A3471B', '#F5A273') },
+// Plain values for each tint: background and foreground, light then dark.
+// SVG drawings need plain strings.
+export const tintSchemes: Record<CategoryTint, { light: [string, string]; dark: [string, string] }> = {
+  green: { light: ['#E3EFE9', '#1E6B52'], dark: ['#1B3229', '#6FCBA5'] },
+  amber: { light: ['#F6EBDD', '#8A4B12'], dark: ['#3A2A17', '#F0B46F'] },
+  blue: { light: ['#E6EBF7', '#2F4FB0'], dark: ['#1C2540', '#8EA8F5'] },
+  purple: { light: ['#EEE6F4', '#6B3F8F'], dark: ['#2D2238', '#C9A2EC'] },
+  slate: { light: ['#E9ECEF', '#3F4752'], dark: ['#25292E', '#B3BCC8'] },
+  rose: { light: ['#F8E5E8', '#A3324A'], dark: ['#3A1E25', '#F29AAE'] },
+  teal: { light: ['#E0F1F1', '#1D6B6B'], dark: ['#163131', '#74D1D1'] },
+  orange: { light: ['#FBE9DE', '#A3471B'], dark: ['#3B2418', '#F5A273'] },
+};
+
+export const tintColors = Object.fromEntries(
+  Object.entries(tintSchemes).map(([tint, scheme]) => [
+    tint,
+    { background: dynamic(scheme.light[0], scheme.dark[0]), foreground: dynamic(scheme.light[1], scheme.dark[1]) },
+  ]),
+) as Record<CategoryTint, { background: ColorValue; foreground: ColorValue }>;
+
+// Payment card faces: deep, printed-card colours with white text. They do not
+// change with dark mode, like a real card.
+export const cardColors: Record<CategoryTint, string> = {
+  green: '#1E6B52',
+  amber: '#8A5A12',
+  blue: '#2A4BA8',
+  purple: '#5E3685',
+  slate: '#2B3038',
+  rose: '#9C2F47',
+  teal: '#1D6767',
+  orange: '#A3471B',
 };
 
 export const spacing = {

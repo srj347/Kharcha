@@ -15,10 +15,13 @@ interface TransactionRowItemProps {
 export function TransactionRowItem({ row, meta, onPress }: TransactionRowItemProps) {
   const title = row.note || row.categoryName;
   const amount = formatINR(row.amountPaise);
+  // A split expense shows the user's share under the full amount: day and
+  // month totals add up the shares.
+  const share = row.mySharePaise !== null ? `yours ${formatINR(row.mySharePaise)}` : null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${amount}, ${meta}`}
+      accessibilityLabel={`${title}, ${amount}${share ? `, split, ${share}` : ''}, ${meta}`}
       accessibilityHint="Opens the expense to edit"
       onPress={() => onPress(row.id)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
@@ -31,7 +34,14 @@ export function TransactionRowItem({ row, meta, onPress }: TransactionRowItemPro
           {meta}
         </Text>
       </View>
-      <Text style={styles.amount}>{amount}</Text>
+      {share ? (
+        <View style={styles.amounts}>
+          <Text style={[styles.amount, styles.amountSplit]}>{amount}</Text>
+          <Text style={styles.share}>{share}</Text>
+        </View>
+      ) : (
+        <Text style={styles.amount}>{amount}</Text>
+      )}
     </Pressable>
   );
 }

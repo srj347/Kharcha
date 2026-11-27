@@ -1,4 +1,4 @@
-import { rewriteSystemPath, SHORTCUT_TARGET } from './system-path';
+import { PAYMENT_LIST_PATH, rewriteSystemPath, SHORTCUT_TARGET } from './system-path';
 
 describe('rewriteSystemPath', () => {
   it.each(['kharcha://record?src=shortcut', 'kharcha://record', 'kharcha:///record', '/record', 'record?src=shortcut'])(
@@ -14,4 +14,12 @@ describe('rewriteSystemPath', () => {
       expect(rewriteSystemPath(path)).toBe(path);
     },
   );
+});
+
+describe('payment editor links', () => {
+  it('never open the editor directly', () => {
+    expect(rewriteSystemPath('kharcha://payment-method-editor?id=abc')).toBe(PAYMENT_LIST_PATH);
+    expect(rewriteSystemPath('/payment-method-editor?id=abc')).toBe(PAYMENT_LIST_PATH);
+    expect(rewriteSystemPath('/settings/payment-method?id=abc')).toBe('/settings/payment-method?id=abc');
+  });
 });

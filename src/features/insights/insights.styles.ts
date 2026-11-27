@@ -13,6 +13,36 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     gap: spacing.md,
   },
+  view: {
+    gap: spacing.md,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.sm,
+    backgroundColor: colors.background,
+  },
+  headerRule: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.border,
+  },
+  scroll: {
+    flex: 1,
+  },
+  addButton: {
+    width: MIN_TOUCH_SIZE,
+    height: MIN_TOUCH_SIZE,
+    borderRadius: MIN_TOUCH_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+  },
   monthRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -49,6 +79,20 @@ export const styles = StyleSheet.create({
   },
   totalCaption: {
     fontSize: fontSizes.body,
+    color: colors.textMuted,
+  },
+  plannedChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
+  plannedText: {
+    fontSize: fontSizes.caption,
     color: colors.textMuted,
   },
   sectionTitle: {
@@ -96,6 +140,17 @@ export const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.text,
     fontVariant: ['tabular-nums'],
+  },
+  notSet: {
+    color: colors.textMuted,
+  },
+  noMethodIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8.4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
   },
   categoryPercent: {
     fontSize: fontSizes.caption,

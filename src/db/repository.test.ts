@@ -88,7 +88,7 @@ describe('transactions', () => {
 
   it('updates and deletes', () => {
     const saved = add(50000, 'Food', 'Swiggy', JUST_AFTER_IST_MIDNIGHT);
-    updateTransaction(saved.id, { amountPaise: 45000, categoryId: categoryNamed('Fun').id, note: 'Movie', occurredAt: saved.occurredAt });
+    updateTransaction(saved.id, { amountPaise: 45000, categoryId: categoryNamed('Fun').id, activityId: null, paymentMethodId: null, note: 'Movie', occurredAt: saved.occurredAt });
     expect(getTransaction(saved.id)).toMatchObject({ amountPaise: 45000, categoryName: 'Fun', note: 'Movie' });
     deleteTransaction(saved.id);
     expect(getTransaction(saved.id)).toBeNull();
@@ -172,7 +172,7 @@ describe('recentNoteExamples', () => {
     add(100, 'Food', 'Swiggy', 1_000);
     add(100, 'Travel', 'Rapido', 2_000);
     const latest = add(100, 'Food', 'swiggy', 3_000);
-    updateTransaction(latest.id, { amountPaise: 100, categoryId: categoryNamed('Groceries').id, note: 'swiggy', occurredAt: 3_000 });
+    updateTransaction(latest.id, { amountPaise: 100, categoryId: categoryNamed('Groceries').id, activityId: null, paymentMethodId: null, note: 'swiggy', occurredAt: 3_000 });
     expect(recentNoteExamples(10)).toEqual([
       { note: 'swiggy', categoryName: 'Groceries' },
       { note: 'Rapido', categoryName: 'Travel' },

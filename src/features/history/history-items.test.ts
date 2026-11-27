@@ -8,6 +8,8 @@ function row(id: string, occurredAt: number): TransactionRow {
     id,
     amountPaise: 100,
     categoryId: 'food',
+    activityId: null,
+    paymentMethodId: null,
     note: id,
     source: TransactionSource.Manual,
     rawText: null,
@@ -17,6 +19,10 @@ function row(id: string, occurredAt: number): TransactionRow {
     categoryName: 'Food',
     categoryIcon: 'fork.knife',
     categoryTint: 'green',
+    activityName: null,
+    paymentMethodLabel: null,
+    mySharePaise: null,
+    splitMode: null,
   };
 }
 
@@ -48,6 +54,12 @@ describe('buildHistoryItems', () => {
   it('shows category and time as the meta line', () => {
     const items = buildHistoryItems(rows.slice(1, 2), {}, NOW);
     expect(items[1]).toMatchObject({ type: 'row', meta: 'Food · 9:40 am' });
+  });
+
+  it('adds the activity to the meta line only when asked', () => {
+    const tagged = [{ ...rows[1], activityId: 'goa', activityName: 'Goa Trip' }];
+    expect(buildHistoryItems(tagged, {}, NOW)[1]).toMatchObject({ meta: 'Food · 9:40 am' });
+    expect(buildHistoryItems(tagged, {}, NOW, true)[1]).toMatchObject({ meta: 'Food · Goa Trip · 9:40 am' });
   });
 
   it('lists unique day keys in order', () => {

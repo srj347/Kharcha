@@ -34,6 +34,11 @@ export const styles = StyleSheet.create({
     color: colors.danger,
     paddingLeft: spacing.xs,
   },
+  skipText: {
+    fontSize: fontSizes.body,
+    color: colors.textMuted,
+    paddingLeft: spacing.xs,
+  },
   heard: {
     marginTop: spacing.xs,
     paddingHorizontal: spacing.xxl,
@@ -93,6 +98,39 @@ export const styles = StyleSheet.create({
   dateText: {
     fontSize: fontSizes.body,
     color: colors.text,
+  },
+  pillRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    marginTop: spacing.sm,
+  },
+  // An icon-only Split pill keeps the row on one line.
+  splitPill: {
+    flexShrink: 0,
+    minWidth: MIN_TOUCH_SIZE,
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  splitPillSelected: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
+  },
+  activityPill: {
+    flexShrink: 1,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  activityPillSelected: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
+  },
+  pillText: {
+    flexShrink: 1,
+  },
+  activityPlaceholder: {
+    color: colors.textMuted,
   },
   chips: {
     marginTop: spacing.md,

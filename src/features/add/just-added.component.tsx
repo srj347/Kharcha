@@ -22,8 +22,8 @@ function openEntry(id: string) {
   router.push({ pathname: '/entry', params: { id } });
 }
 
-export function JustAdded() {
-  const rows = useDbQuery(() => listTransactions({ limit: JUST_ADDED_COUNT }), 'just-added');
+export function JustAdded({ count = JUST_ADDED_COUNT }: { count?: number }) {
+  const rows = useDbQuery(() => listTransactions({ limit: count }), `just-added-${count}`);
   const now = useNow();
 
   if (rows.length === 0) {

@@ -1,0 +1,15 @@
+[
+  { "sentence": "An amount of INR 320.00 has been DEBITED to your account XXX9988 on 19/11/2026 towards UPI/P2M/532300998877/DOMINOS PIZZA. Total Avail.bal INR 8,765.43. - Canara Bank", "amount": 320, "category": ["Food"], "note": "Dominos Pizza" },
+  { "sentence": "Your IndusInd Bank Credit Card XX4411 has been used for INR 5,600.00 at CROMA RETAIL on 19/11/26 20:10. Avl Lmt INR 44,400.", "amount": 5600, "category": ["Shopping"], "note": "Croma" },
+  { "sentence": "Debit INR 99.00 A/c XX7766 19-11-26 UPI-SPOTIFY INDIA. Bal INR 1,234.00 AU Bank", "amount": 99, "category": ["Bills", "Fun"], "note": "Spotify" },
+  { "sentence": "Your a/c no. XXXX2299 is debited for Rs.1,050.00 on 19-11-2026 and credited to a/c no. XXXX5544 (UPI Ref no 532300112244). -Union Bank", "amount": 1050, "category": ["Other"], "note": "Transfer" },
+  { "sentence": "Paid Rs.60 to Ramu Tea Stall from Bank account XX1234. UPI Ref 532311223344", "amount": 60, "category": ["Food"], "note": "Ramu Tea Stall" },
+  { "sentence": "Your NEFT of Rs.25,000.00 to A/c XX8899 (PRIYA SHARMA) is successful. Ref N3231234. -ICICI Bank", "amount": 25000, "category": ["Other", "Bills"], "note": "Priya Sharma" },
+  { "sentence": "Rs 1,499.00 spent on your Amex card ending 31004 at ZEPTO on 19 Nov 2026.", "amount": 1499, "category": ["Groceries"], "note": "Zepto" },
+  { "sentence": "UPI txn of Rs 180.00 to irctc-uts@sbi (IRCTC UTS) is successful. Ref 532344556677 - Bank of India", "amount": 180, "category": ["Travel"], "note": "IRCTC UTS" },
+  { "sentence": "INR 3,200.00 debited from A/c XX5544 on 19-Nov-26 towards Max Healthcare. Avl Bal INR 12,000.00 -Kotak", "amount": 3200, "category": ["Health"], "note": "Max Healthcare" },
+
+  { "sentence": "Your A/c XX1234 will be debited with Rs.649.00 on 25-11-26 for NETFLIX AutoPay mandate. -HDFC Bank", "expense": false },
+  { "sentence": "Rs.2,000.00 has been added to your Paytm Wallet from A/c XX1234. Updated wallet balance Rs.2,150.", "expense": false },
+  { "sentence": "Tata Neu: You earned 25 NeuCoins on your purchase of Rs.2,500 at BigBasket.", "expense": false }
+]

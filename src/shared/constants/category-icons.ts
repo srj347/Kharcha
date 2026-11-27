@@ -42,8 +42,64 @@ export const CATEGORY_SYMBOLS: SFSymbol[] = [
   'square.grid.2x2',
 ];
 
+// The icons a user can pick for an activity (a trip, an event, a goal).
+export const ACTIVITY_SYMBOLS: SFSymbol[] = [
+  'flag',
+  'airplane',
+  'car',
+  'tram',
+  'beach.umbrella',
+  'mountain.2',
+  'tent',
+  'building.columns',
+  'sparkles',
+  'flame',
+  'figure.run',
+  'dumbbell',
+  'figure.hiking',
+  'heart',
+  'party.popper',
+  'birthday.cake',
+  'gift',
+  'graduationcap',
+  'house',
+  'wrench.and.screwdriver',
+  'pawprint',
+  'camera',
+  'star',
+  'target',
+];
+
+// The icons a user can pick for a recurring payment or a future expense.
+export const PLAN_SYMBOLS: SFSymbol[] = [
+  'building.columns',
+  'house',
+  'car',
+  'banknote',
+  'creditcard',
+  'bolt',
+  'drop',
+  'flame',
+  'iphone',
+  'wifi',
+  'tv',
+  'play.rectangle',
+  'music.note',
+  'shield',
+  'cross.case',
+  'chart.line.uptrend.xyaxis',
+  'graduationcap',
+  'airplane',
+  'bag',
+  'gift',
+  'heart',
+  'wrench.and.screwdriver',
+  'person.2',
+  'repeat',
+];
+
 const FALLBACK_SYMBOL: SFSymbol = 'square.grid.2x2';
 
 export function toCategorySymbol(name: string): SFSymbol {
-  return CATEGORY_SYMBOLS.find((symbol) => symbol === name) ?? FALLBACK_SYMBOL;
+  return CATEGORY_SYMBOLS.find((symbol) => symbol === name) ?? ACTIVITY_SYMBOLS.find((symbol) => symbol === name) ?? PLAN_SYMBOLS.find((symbol) => symbol === name) ?? FALLBACK_SYMBOL;
 }

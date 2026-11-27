@@ -1,12 +1,15 @@
 import type { CategoryTotal, MonthTotal } from '@/db/types';
 
-export interface CategoryBar extends CategoryTotal {
+export interface ShareBar {
   percent: number; // whole numbers that add up to 100
-  fraction: number; // bar length, 0..1, relative to the largest category
+  fraction: number; // bar length, 0..1, relative to the largest row
 }
 
+export type CategoryBar = CategoryTotal & ShareBar;
+
 // Largest-remainder rounding, so the shown percentages always add up to 100.
-export function toCategoryBars(totals: CategoryTotal[]): CategoryBar[] {
+// Works for any rows with a total: categories, payment methods.
+export function toCategoryBars<T extends { totalPaise: number }>(totals: T[]): (T & ShareBar)[] {
   const sum = totals.reduce((total, item) => total + item.totalPaise, 0);
   if (sum <= 0) return [];
   const max = Math.max(...totals.map((item) => item.totalPaise));

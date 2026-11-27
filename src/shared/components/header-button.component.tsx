@@ -18,7 +18,8 @@ export function HeaderButton({ label, onPress, disabled = false, accessibilityLa
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={10}>
+      hitSlop={10}
+      style={styles.button}>
       <Text style={[styles.label, disabled && styles.disabled]}>{label}</Text>
     </Pressable>
   );

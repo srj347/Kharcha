@@ -37,19 +37,6 @@ export const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
-  stepNumber: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepNumberText: {
-    fontSize: fontSizes.caption,
-    fontWeight: '700',
-    color: colors.accent,
-  },
   stepText: {
     flex: 1,
     fontSize: fontSizes.body,

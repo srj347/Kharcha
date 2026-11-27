@@ -1,0 +1,280 @@
+import { StyleSheet } from 'react-native';
+
+import { WHATSAPP_GREEN } from '@/features/payments/whatsapp-icon.component';
+import { colors, fonts, fontSizes, MIN_TOUCH_SIZE, radii, spacing, tintColors } from '@/shared/styles/tokens';
+
+export const styles = StyleSheet.create({
+  scroll: {
+    backgroundColor: colors.background,
+  },
+  content: {
+    padding: spacing.xl,
+    gap: spacing.md,
+    paddingBottom: 60,
+  },
+  missing: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+  missingText: {
+    fontSize: fontSizes.body,
+    color: colors.textMuted,
+  },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.xl,
+    borderRadius: radii.lg,
+    borderCurve: 'continuous',
+    backgroundColor: colors.surface,
+  },
+  heroAmount: {
+    marginTop: spacing.xs,
+    fontFamily: fonts.amount,
+    fontSize: fontSizes.amount,
+    letterSpacing: -1,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  heroMeta: {
+    fontSize: fontSizes.body,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
+  chipText: {
+    fontSize: fontSizes.caption,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+  chipAccent: {
+    backgroundColor: tintColors.green.background,
+  },
+  chipAccentText: {
+    color: tintColors.green.foreground,
+  },
+  primary: {
+    alignSelf: 'stretch',
+    minHeight: 50,
+    marginTop: spacing.sm,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+  },
+  primaryPressed: {
+    opacity: 0.85,
+  },
+  primaryText: {
+    fontSize: fontSizes.bodyLarge,
+    fontWeight: '600',
+    color: colors.onAccent,
+  },
+  card: {
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.md,
+    borderCurve: 'continuous',
+    backgroundColor: colors.surface,
+  },
+  progressTop: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+  },
+  progressTitle: {
+    fontSize: fontSizes.bodyLarge,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  progressPercent: {
+    fontFamily: fonts.amount,
+    fontSize: fontSizes.bodyLarge,
+    color: colors.accent,
+  },
+  track: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.surfaceMuted,
+    overflow: 'hidden',
+  },
+  fill: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.accent,
+  },
+  stats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: spacing.md,
+  },
+  stat: {
+    width: '50%',
+    gap: 2,
+  },
+  statValue: {
+    fontFamily: fonts.amountMedium,
+    fontSize: fontSizes.bodyLarge,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  statLabel: {
+    fontSize: fontSizes.caption,
+    color: colors.textMuted,
+  },
+  sectionTitle: {
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.xs,
+    fontSize: fontSizes.caption,
+    fontWeight: '600',
+    letterSpacing: 0.3,
+    color: colors.textMuted,
+  },
+  group: {
+    borderRadius: radii.md,
+    borderCurve: 'continuous',
+    backgroundColor: colors.surface,
+    overflow: 'hidden',
+  },
+  divider: {
+    position: 'absolute',
+    top: 0,
+    left: spacing.lg,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.border,
+  },
+  pressed: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  detailRow: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  detailLabel: {
+    width: 108,
+    fontSize: fontSizes.body,
+    color: colors.textMuted,
+  },
+  detailValue: {
+    flex: 1,
+    fontSize: fontSizes.body,
+    color: colors.text,
+    textAlign: 'right',
+    fontVariant: ['tabular-nums'],
+  },
+  footnote: {
+    paddingHorizontal: spacing.xs,
+    fontSize: fontSizes.small,
+    lineHeight: 17,
+    color: colors.textMuted,
+  },
+  addDetails: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+  },
+  addDetailsText: {
+    flex: 1,
+    fontSize: fontSizes.caption,
+    lineHeight: 18,
+    color: colors.textMuted,
+  },
+  shareRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  whatsApp: {
+    flex: 1,
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    borderRadius: radii.md,
+    backgroundColor: WHATSAPP_GREEN,
+  },
+  whatsAppText: {
+    fontSize: fontSizes.bodyLarge,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  shareMore: {
+    width: 50,
+    minHeight: MIN_TOUCH_SIZE,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  paymentRow: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  stateDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.border,
+  },
+  dotPaid: {
+    backgroundColor: colors.accent,
+  },
+  dotDue: {
+    backgroundColor: colors.listening,
+  },
+  paymentDate: {
+    width: 112,
+    fontSize: fontSizes.body,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  paymentState: {
+    flex: 1,
+    fontSize: fontSizes.caption,
+    color: colors.textMuted,
+  },
+  dueText: {
+    color: colors.listening,
+    fontWeight: '600',
+  },
+  paymentAmount: {
+    fontFamily: fonts.amountMedium,
+    fontSize: fontSizes.body,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  struck: {
+    color: colors.textMuted,
+    textDecorationLine: 'line-through',
+  },
+});

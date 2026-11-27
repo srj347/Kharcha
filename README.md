@@ -49,7 +49,7 @@ npx eas-cli@latest build -p ios --profile production
 npx eas-cli@latest submit -p ios --latest
 ```
 
-Before the first release, change `ios.bundleIdentifier` in `app.json` if `com.kharcha.expensetracker` is not free on your account.
+The iOS bundle ID is `com.wealthenx.kharcha` (team `5CCH745L58`). `com.kharcha.expensetracker` belongs to another team.
 
 ## Layout
 

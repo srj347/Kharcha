@@ -5,7 +5,7 @@ import Database from 'better-sqlite3';
 import { migrate } from '../migrations';
 import { setDb, type SqlAdapter } from '../sql-adapter';
 
-export function openMemoryDatabase(): SqlAdapter {
+export function openMemoryDatabase(toVersion?: number): SqlAdapter {
   const database = new Database(':memory:');
   database.pragma('foreign_keys = ON');
 
@@ -24,7 +24,7 @@ export function openMemoryDatabase(): SqlAdapter {
     },
   };
 
-  migrate(adapter);
+  migrate(adapter, toVersion);
   setDb(adapter);
   return adapter;
 }

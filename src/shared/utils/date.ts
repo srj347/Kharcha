@@ -70,3 +70,46 @@ export function withDay(time: number, key: string): number {
   date.setFullYear(year, month - 1, day);
   return date.getTime();
 }
+
+// "3 Dec" (year added when not this year).
+export function formatShortDate(time: number, now: number = Date.now()): string {
+  const date = new Date(time);
+  const base = `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`;
+  return date.getFullYear() === new Date(now).getFullYear() ? base : `${base} ${date.getFullYear()}`;
+}
+
+// Calendar helpers shared by card bills and the plan. All dates are local
+// midnights.
+
+export function startOfDay(time: number): Date {
+  const date = new Date(time);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+// Day 31 in a 30-day month (or February) becomes the month's last day.
+export function dayInMonth(year: number, month: number, day: number): Date {
+  const last = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, Math.min(day, last));
+}
+
+// The first date on `day` of a month that is on or after `from`.
+export function onOrAfter(from: Date, day: number): Date {
+  const same = dayInMonth(from.getFullYear(), from.getMonth(), day);
+  return same >= from ? same : dayInMonth(from.getFullYear(), from.getMonth() + 1, day);
+}
+
+// The last date on `day` of a month that is on or before `from`.
+export function onOrBefore(from: Date, day: number): Date {
+  const same = dayInMonth(from.getFullYear(), from.getMonth(), day);
+  return same <= from ? same : dayInMonth(from.getFullYear(), from.getMonth() - 1, day);
+}
+
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+// "2026-12-05" → local midnight of that day.
+export function fromDayKey(key: string): Date {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}

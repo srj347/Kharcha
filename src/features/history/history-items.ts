@@ -7,7 +7,7 @@ export type HistoryItem =
 
 // Rows arrive newest first. Inserts one header per local day, with the full
 // day total (from `totals`, which covers rows not loaded yet).
-export function buildHistoryItems(rows: TransactionRow[], totals: Record<string, number>, now: number): HistoryItem[] {
+export function buildHistoryItems(rows: TransactionRow[], totals: Record<string, number>, now: number, showActivity = false): HistoryItem[] {
   const items: HistoryItem[] = [];
   let currentDay: string | null = null;
 
@@ -20,7 +20,10 @@ export function buildHistoryItems(rows: TransactionRow[], totals: Record<string,
     }
     const next = rows[index + 1];
     const last = !next || dayKey(next.occurredAt) !== day;
-    items.push({ type: 'row', key: row.id, row, meta: `${row.categoryName} · ${formatTime(row.occurredAt)}`, first, last });
+    const activity = showActivity && row.activityName ? ` · ${row.activityName}` : '';
+    // Last, so a long name is cut off before the time is.
+    const payment = row.paymentMethodLabel ? ` · ${row.paymentMethodLabel}` : '';
+    items.push({ type: 'row', key: row.id, row, meta: `${row.categoryName}${activity} · ${formatTime(row.occurredAt)}${payment}`, first, last });
   });
 
   return items;

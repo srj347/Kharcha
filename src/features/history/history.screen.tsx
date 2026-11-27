@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayTotals, listTransactions } from '@/db/transactions.repo';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { Feature } from '@/features/flags/feature-flags';
+import { useFeature } from '@/features/flags/use-feature.hook';
 import { TransactionRowItem } from '@/shared/components/transaction-row.component';
 import { useNow } from '@/shared/hooks/use-now.hook';
 import { colors } from '@/shared/styles/tokens';
@@ -22,8 +24,8 @@ function openEntry(id: string) {
   router.push({ pathname: '/entry', params: { id } });
 }
 
-function loadPage(search: string, limit: number) {
-  const rows = listTransactions({ search, limit });
+function loadPage(search: string, limit: number, searchActivities: boolean) {
+  const rows = listTransactions({ search, searchActivities, limit });
   return { rows, totals: dayTotals(uniqueDayKeys(rows)) };
 }
 
@@ -59,8 +61,9 @@ export function HistoryScreen() {
   const now = useNow();
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const page = useDbQuery(() => loadPage(search, limit), `history-${search}-${limit}`);
-  const items = buildHistoryItems(page.rows, page.totals, now);
+  const activitiesOn = useFeature(Feature.Activities);
+  const page = useDbQuery(() => loadPage(search, limit, activitiesOn), `history-${search}-${limit}-${activitiesOn}`);
+  const items = buildHistoryItems(page.rows, page.totals, now, activitiesOn);
   const hasMore = page.rows.length === limit;
 
   function changeSearch(text: string) {
@@ -91,7 +94,7 @@ export function HistoryScreen() {
           <TextInput
             value={search}
             onChangeText={changeSearch}
-            placeholder="Search notes or categories"
+            placeholder={activitiesOn ? 'Search notes, categories or activities' : 'Search notes or categories'}
             placeholderTextColor={colors.textMuted}
             style={styles.searchInput}
             returnKeyType="search"

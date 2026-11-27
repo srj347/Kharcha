@@ -50,6 +50,77 @@ describe('createExtractor (real AI SDK path, mock model)', () => {
     expect(call.temperature).toBe(0);
   });
 
+  it('sends the user rules in the instructions, without changing the schema', async () => {
+    const model = mockModel(JSON.stringify(ANSWER));
+    const extract = createExtractor(() => model);
+
+    await extract('salon 300', hints, [], [], [], false, [{ term: 'salon', categoryId: 'travel' }]);
+
+    const call = model.doGenerateCalls[0];
+    const system = call.prompt.find((message) => message.role === 'system');
+    expect(system?.content).toContain('- salon → Travel');
+    const schema = call.responseFormat?.type === 'json' ? call.responseFormat.schema : undefined;
+    const properties = (schema as { properties?: Record<string, unknown> } | undefined)?.properties ?? {};
+    expect(Object.keys(properties)).toEqual(['note', 'amountRupees', 'amountUnsure', 'category', 'categoryUnsure', 'isExpense']);
+  });
+
+  it('adds the activity field last, with "None", only when there are activities', async () => {
+    const model = mockModel(JSON.stringify({ ...ANSWER, activity: 'Goa Trip' }));
+    const extract = createExtractor(() => model);
+
+    const output = await extract('goa lunch 800', hints, [], [{ id: 'goa', name: 'Goa Trip', description: 'beach holiday' }]);
+
+    expect(output.activity).toBe('Goa Trip');
+    const call = model.doGenerateCalls[0];
+    const system = call.prompt.find((message) => message.role === 'system');
+    expect(system?.content).toContain('- Goa Trip: beach holiday');
+    const schema = call.responseFormat?.type === 'json' ? call.responseFormat.schema : undefined;
+    const properties = (schema as { properties?: Record<string, { enum?: string[] }> } | undefined)?.properties ?? {};
+    expect(Object.keys(properties)).toEqual(['note', 'amountRupees', 'amountUnsure', 'category', 'categoryUnsure', 'isExpense', 'activity']);
+    expect(properties.activity.enum).toEqual(['Goa Trip', 'None']);
+  });
+
+  it('adds the payment field after the activity, with "None", only when there are methods', async () => {
+    const model = mockModel(JSON.stringify({ ...ANSWER, activity: 'None', paymentMethod: 'HDFC Regalia' }));
+    const extract = createExtractor(() => model);
+    const goa = [{ id: 'goa', name: 'Goa Trip', description: 'beach holiday' }];
+    const cards = [{ id: 'hdfc', name: 'HDFC Regalia', description: 'credit card, HDFC Bank' }];
+
+    const output = await extract('500 swiggy hdfc card', hints, [], goa, cards);
+
+    expect(output.paymentMethod).toBe('HDFC Regalia');
+    const call = model.doGenerateCalls[0];
+    const schema = call.responseFormat?.type === 'json' ? call.responseFormat.schema : undefined;
+    const properties = (schema as { properties?: Record<string, { enum?: string[] }> } | undefined)?.properties ?? {};
+    expect(Object.keys(properties)).toEqual(['note', 'amountRupees', 'amountUnsure', 'category', 'categoryUnsure', 'isExpense', 'activity', 'paymentMethod']);
+    expect(properties.paymentMethod.enum).toEqual(['HDFC Regalia', 'None']);
+  });
+
+  it('adds the split fields last, only when the Split feature is on', async () => {
+    const model = mockModel(JSON.stringify({ ...ANSWER, splitWith: 'Rahul', splitWays: 0, splitIncludesMe: true }));
+    const extract = createExtractor(() => model);
+
+    const output = await extract('swiggy 500 split with rahul', hints, [], [], [], true);
+
+    expect(output.splitWith).toBe('Rahul');
+    const call = model.doGenerateCalls[0];
+    const system = call.prompt.find((message) => message.role === 'system');
+    expect(system?.content).toContain('splitWith is the first names');
+    const schema = call.responseFormat?.type === 'json' ? call.responseFormat.schema : undefined;
+    const properties = (schema as { properties?: Record<string, unknown> } | undefined)?.properties ?? {};
+    expect(Object.keys(properties)).toEqual([
+      'note',
+      'amountRupees',
+      'amountUnsure',
+      'category',
+      'categoryUnsure',
+      'isExpense',
+      'splitWith',
+      'splitWays',
+      'splitIncludesMe',
+    ]);
+  });
+
   it('rejects an answer whose category is not in the list', async () => {
     const extract = createExtractor(() => mockModel(JSON.stringify({ ...ANSWER, category: 'Pets' })));
     await expect(extract('vet 900', hints, [])).rejects.toThrow();

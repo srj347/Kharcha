@@ -24,7 +24,12 @@ export default function SettingsLayout() {
       <Stack.Screen name="index" options={{ title: 'Settings', headerRight: DoneButton }} />
       <Stack.Screen name="categories" options={{ title: 'Categories' }} />
       <Stack.Screen name="category" options={{ title: 'Category' }} />
-      <Stack.Screen name="shortcut" options={{ title: 'Shortcut & Back Tap' }} />
+      <Stack.Screen name="ai-rules" options={{ title: 'AI rules' }} />
+      <Stack.Screen name="shortcut" options={{ title: 'Log Expense' }} />
+      <Stack.Screen name="bank-sms" options={{ title: 'Read Bank SMS' }} />
+      <Stack.Screen name="activities" options={{ title: 'Activities' }} />
+      <Stack.Screen name="payment-methods" options={{ title: 'Payment methods' }} />
+      <Stack.Screen name="payment-method" options={{ title: '' }} />
     </Stack>
   );
 }

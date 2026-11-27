@@ -24,6 +24,9 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors.textMuted,
   },
+  warning: {
+    color: colors.danger,
+  },
   version: {
     marginTop: spacing.xxxl,
     textAlign: 'center',

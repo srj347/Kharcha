@@ -1,0 +1,21 @@
+[
+  { "sentence": "dmart 1200", "amount": 1200, "category": ["Shopping"] },
+  { "sentence": "paid the maid 3000", "amount": 3000, "category": ["Bills"] },
+  { "sentence": "zepto cafe coffee 180", "amount": 180, "category": ["Food"] },
+  { "sentence": "looks salon 450", "amount": 450, "category": ["Personal Care"] },
+  { "sentence": "haircut 300", "amount": 300, "category": ["Personal Care"] },
+  { "sentence": "spa 1500", "amount": 1500, "category": ["Personal Care"] },
+  { "sentence": "beard trim 150", "amount": 150, "category": ["Personal Care"] },
+  { "sentence": "parlour 800", "amount": 800, "category": ["Personal Care"] },
+  { "sentence": "house help salary 3000", "amount": 3000, "category": ["Bills"] },
+  { "sentence": "zepto 650", "amount": 650, "category": ["Groceries"] },
+  { "sentence": "nykaa face wash 399", "amount": 399, "category": ["Personal Care", "Shopping"] },
+  { "sentence": "shampoo and conditioner 450", "amount": 450, "category": ["Personal Care", "Groceries", "Shopping"] },
+  { "sentence": "gym fees 2000", "amount": 2000, "category": ["Health"] },
+  { "sentence": "doctor visit 500", "amount": 500, "category": ["Health"] },
+  { "sentence": "cult membership 1500", "amount": 1500, "category": ["Health"] },
+  { "sentence": "swiggy 500", "amount": 500, "category": ["Food"] },
+  { "sentence": "uber 240", "amount": 240, "category": ["Travel"] },
+  { "sentence": "blinkit 650", "amount": 650, "category": ["Groceries"] },
+  { "sentence": "hey are you coming tonight", "expense": false }
+]

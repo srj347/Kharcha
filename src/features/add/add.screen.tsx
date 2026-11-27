@@ -1,5 +1,5 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SymbolView } from 'expo-symbols';
 import { AppState, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,11 +8,17 @@ import { listCategories } from '@/db/categories.repo';
 import { dayTotal } from '@/db/transactions.repo';
 import { TransactionSource } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { OngoingPill } from '@/features/activities/ongoing-pill.component';
+import { SmsReviewBanner } from '@/features/bank-sms/sms-review-banner.component';
+import { SummaryOffer, useSummaryOffer } from '@/features/daily-summary/summary-offer.component';
 import { saveExpense } from '@/features/entry/save-expense';
 import { extractWithAppleModel, getModelAvailability, prewarmModel } from '@/features/extract/apple-extractor';
 import { ExtractionDecision } from '@/features/extract/extraction.types';
 import { runExtraction } from '@/features/extract/run-extraction';
 import { withSimulatorStandIn } from '@/features/extract/simulator-stand-in';
+import { clearShortcutLaunch, isShortcutLaunchPending, markShortcutLaunch } from '@/features/shortcut/shortcut-request';
+import { splitToParams } from '@/features/split/sentence-split';
+import { openSentenceSplit } from '@/features/split/split-navigation';
 import { useVoiceCapture } from '@/features/voice/use-voice-capture.hook';
 import { VoicePanel } from '@/features/voice/voice-panel.component';
 import { useNow } from '@/shared/hooks/use-now.hook';
@@ -66,12 +72,11 @@ export function AddScreen() {
   const categories = useDbQuery(() => listCategories(), 'add-categories');
   const [hint, setHint] = useState<string | null>(null);
   const [modelHint, setModelHint] = useState<string | null>(null);
-  // Set by a shortcut launch (kharcha://record) and used for the next expense only.
-  const shortcutLaunch = useRef(false);
-
+  // A kharcha://record link arrives as ?src=shortcut; the App Intent marks the
+  // launch directly. Either way, the next expense counts as a shortcut one.
   useEffect(() => {
     if (params.src === 'shortcut') {
-      shortcutLaunch.current = true;
+      markShortcutLaunch();
       router.setParams({ src: undefined });
     }
   }, [params.src]);
@@ -90,10 +95,19 @@ export function AddScreen() {
     setHint(null);
     const outcome = await runExtraction(sentence, extract);
     const { draft } = outcome;
-    const source = shortcutLaunch.current ? TransactionSource.Shortcut : TransactionSource.Voice;
-    if (outcome.decision !== ExtractionDecision.Ignore) shortcutLaunch.current = false;
+    const source = isShortcutLaunchPending() ? TransactionSource.Shortcut : TransactionSource.Voice;
+    if (outcome.decision !== ExtractionDecision.Ignore) clearShortcutLaunch();
     if (outcome.decision === ExtractionDecision.AutoSave && draft.amountPaise !== null && draft.categoryId !== null) {
-      saveExpense({ amountPaise: draft.amountPaise, categoryId: draft.categoryId, note: draft.note, source, rawText: draft.rawText });
+      const saved = saveExpense({
+        amountPaise: draft.amountPaise,
+        categoryId: draft.categoryId,
+        activityId: draft.activityId,
+        paymentMethodId: draft.paymentMethodId,
+        note: draft.note,
+        source,
+        rawText: draft.rawText,
+      });
+      if (draft.split) openSentenceSplit(saved.id, draft.split);
     } else if (outcome.decision === ExtractionDecision.Ignore) {
       setHint(NOT_AN_EXPENSE_HINT);
     } else {
@@ -102,14 +116,20 @@ export function AddScreen() {
         params: {
           amountPaise: draft.amountPaise === null ? undefined : String(draft.amountPaise),
           categoryId: draft.categoryId ?? undefined,
+          activityId: draft.activityId ?? '',
+          paymentMethodId: draft.paymentMethodId ?? '',
           note: draft.note,
           rawText: draft.rawText,
           source,
+          ...splitToParams(draft.split),
         },
       });
     }
   }
 
+  // The offer's preview lists today's expenses, so "Just added" shrinks to
+  // one row while it shows and the voice panel keeps its room.
+  const summaryOffer = useSummaryOffer();
   const voice = useVoiceCapture({ active: isFocused && appActive, categories, onSentence: handleSentence });
 
   return (
@@ -119,9 +139,12 @@ export function AddScreen() {
           <Text style={styles.headerLabel}>Today</Text>
           <Text style={styles.headerValue}>{formatINR(todayTotal)} spent</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={openSettings} style={styles.iconButton}>
-          <SymbolView name="gearshape" size={18} tintColor={colors.text} />
-        </Pressable>
+        <View style={styles.headerRight}>
+          <OngoingPill />
+          <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={openSettings} style={styles.iconButton}>
+            <SymbolView name="gearshape" size={18} tintColor={colors.text} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.center}>
@@ -139,7 +162,9 @@ export function AddScreen() {
       </View>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 72 }]}>
-        <JustAdded />
+        <SmsReviewBanner />
+        {summaryOffer ? <SummaryOffer offer={summaryOffer} /> : null}
+        <JustAdded count={summaryOffer ? 1 : undefined} />
       </View>
     </View>
   );

@@ -11,6 +11,7 @@ interface ListRowProps {
   value?: string;
   symbol?: SFSymbol;
   leading?: ReactNode;
+  trailing?: ReactNode; // e.g. a Switch
   onPress?: () => void;
   destructive?: boolean;
   first?: boolean;
@@ -19,7 +20,18 @@ interface ListRowProps {
 }
 
 // A grouped-list row in the iOS Settings style.
-export function ListRow({ label, value, symbol, leading, onPress, destructive = false, first = false, last = false, chevron = true }: ListRowProps) {
+export function ListRow({
+  label,
+  value,
+  symbol,
+  leading,
+  trailing,
+  onPress,
+  destructive = false,
+  first = false,
+  last = false,
+  chevron = true,
+}: ListRowProps) {
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -30,6 +42,7 @@ export function ListRow({ label, value, symbol, leading, onPress, destructive = 
       {leading ?? (symbol ? <SymbolView name={symbol} size={18} tintColor={destructive ? colors.danger : colors.accent} /> : null)}
       <Text style={[styles.label, destructive && styles.destructive]}>{label}</Text>
       {value ? <Text style={styles.value}>{value}</Text> : null}
+      {trailing}
       {onPress && chevron ? <SymbolView name="chevron.right" size={13} weight="semibold" tintColor={colors.textMuted} /> : null}
     </Pressable>
   );

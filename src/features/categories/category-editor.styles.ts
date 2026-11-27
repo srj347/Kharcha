@@ -64,20 +64,93 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  sectionHint: {
+    marginTop: -spacing.xs,
+    paddingHorizontal: spacing.xs,
+    fontSize: fontSizes.caption,
+    lineHeight: 18,
+    color: colors.textMuted,
+  },
   field: {
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
     borderRadius: radii.md,
     backgroundColor: colors.surface,
   },
+  fieldHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  fieldTitle: {
+    flex: 1,
+    fontSize: fontSizes.body,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  fieldMeta: {
+    fontSize: fontSizes.small,
+    color: colors.textMuted,
+    fontVariant: ['tabular-nums'],
+  },
+  fieldHint: {
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.lg,
+    fontSize: fontSizes.caption,
+    lineHeight: 18,
+    color: colors.textMuted,
+  },
   fieldInput: {
     minHeight: 48,
+    marginTop: spacing.xs,
     paddingHorizontal: spacing.lg,
     fontSize: fontSizes.body,
     color: colors.text,
   },
-  fieldDivider: {
-    height: StyleSheet.hairlineWidth,
-    marginLeft: spacing.lg,
-    backgroundColor: colors.border,
+  // Several lines: what belongs here and what does not.
+  descriptionInput: {
+    minHeight: 88,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+    textAlignVertical: 'top',
+  },
+  keywordChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xs,
+  },
+  keywordChip: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+    fontSize: fontSizes.caption,
+    color: colors.accent,
+    backgroundColor: colors.accentSoft,
+  },
+  // A keyword after the 12th: saved, but the AI does not read it.
+  keywordChipUnused: {
+    color: colors.textMuted,
+    backgroundColor: colors.surfaceMuted,
+  },
+  rulesTip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+    paddingHorizontal: spacing.xs,
+  },
+  rulesTipText: {
+    flex: 1,
+    fontSize: fontSizes.caption,
+    color: colors.textMuted,
+  },
+  rulesTipLink: {
+    fontWeight: '600',
+    color: colors.accent,
   },
   removeButton: {
     marginTop: spacing.xl,

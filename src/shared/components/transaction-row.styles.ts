@@ -35,4 +35,17 @@ export const styles = StyleSheet.create({
     color: colors.text,
     fontVariant: ['tabular-nums'],
   },
+  amounts: {
+    alignItems: 'flex-end',
+    gap: 1,
+  },
+  amountSplit: {
+    fontSize: fontSizes.body,
+    color: colors.textMuted,
+  },
+  share: {
+    fontFamily: fonts.amount,
+    fontSize: fontSizes.caption,
+    color: colors.accent,
+  },
 });
