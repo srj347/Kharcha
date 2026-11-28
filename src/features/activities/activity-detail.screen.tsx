@@ -99,7 +99,7 @@ export function ActivityDetailScreen() {
             <Text style={styles.switchLabel}>Add new expenses here</Text>
             <Text style={styles.switchHint}>Every expense you add joins {summary.name} until you turn this off.</Text>
           </View>
-          <Switch value={data.ongoing} onValueChange={toggleOngoing} trackColor={{ true: colors.accent }} accessibilityLabel="Add new expenses here" />
+          <Switch style={{ alignSelf: 'center' }} value={data.ongoing} onValueChange={toggleOngoing} trackColor={{ true: colors.accent }} accessibilityLabel="Add new expenses here" />
         </View>
       ) : null}
 

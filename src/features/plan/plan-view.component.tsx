@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -8,7 +8,7 @@ import { IncomeRepeat, type Income, type RecurringPayment } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
 import { pillLabel } from '@/features/payments/payment-format';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
-import { enter, fadeIn } from '@/shared/motion/motion';
+import { enter } from '@/shared/motion/motion';
 import { useNow } from '@/shared/hooks/use-now.hook';
 import { colors } from '@/shared/styles/tokens';
 import { addDays, dayKey, fromDayKey } from '@/shared/utils/date';
@@ -16,6 +16,7 @@ import { formatINR } from '@/shared/utils/money';
 
 import { ComingUp } from './coming-up.component';
 import { Forecast } from './forecast.component';
+import { FlowStep } from './money-flow';
 import { MoneyFlow } from './money-flow.component';
 import { FUTURE_TEMPLATES, ordinal, relativeDay, repeatLabel, RECURRING_TEMPLATES, shortDay } from './plan-format';
 import { DueState, nextDueDate, paymentsDueBy } from './plan-math';
@@ -115,20 +116,57 @@ function Templates() {
   );
 }
 
-function EmptyPlan({ overview }: { overview: PlanOverview }) {
+interface Starter {
+  name: string;
+  icon: SFSymbol;
+  onPress: () => void;
+}
+
+// A few quick starts under an empty row of the money flow.
+function Starters({ items }: { items: Starter[] }) {
   return (
-    <Animated.View entering={fadeIn()} style={styles.empty}>
-      <View style={styles.emptyBadge}>
-        <SymbolView name="calendar.badge.clock" size={30} tintColor={colors.accent} />
-      </View>
-      <Text style={styles.emptyTitle}>Know what is really yours to spend</Text>
-      <Text style={styles.emptyText}>
-        Your salary minus EMIs, rent, bills and the big costs ahead. Kharcha takes them out first, so the number you see is money you can spend.
-      </Text>
-      <SetupSteps overview={overview} />
-      <Text style={styles.sectionTitle}>OR START WITH</Text>
-      <Templates />
-    </Animated.View>
+    <View style={styles.starters}>
+      {items.map((item) => (
+        <Pressable
+          key={item.name}
+          accessibilityRole="button"
+          accessibilityLabel={`Add ${item.name}`}
+          onPress={item.onPress}
+          style={({ pressed }) => [styles.template, styles.starter, pressed && styles.pressed]}>
+          <SymbolView name={item.icon} size={12} tintColor={colors.accent} />
+          <Text style={styles.starterText}>{item.name}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+const RECURRING_STARTERS = ['Home Loan EMI', 'Rent', 'Electricity'];
+
+// An empty plan is the money flow with nothing in it yet: each empty row
+// opens its editor, and the user's real day-to-day spend already shows.
+function EmptyPlan({ overview, onShowSpent }: { overview: PlanOverview; onShowSpent: () => void }) {
+  const recurring = RECURRING_TEMPLATES.filter((template) => RECURRING_STARTERS.includes(template.name)).map((template) => ({
+    name: template.name,
+    icon: template.icon,
+    onPress: () => openRecurringEditor({ template }),
+  }));
+  const futures = FUTURE_TEMPLATES.slice(0, 2).map((template) => ({
+    name: template.name,
+    icon: template.icon,
+    onPress: () => openFutureEditor({ template }),
+  }));
+  return (
+    <View style={styles.view}>
+      <MoneyFlow
+        overview={overview}
+        onIncome={() => openIncomeEditor({ salary: true })}
+        onRecurring={() => openRecurringEditor()}
+        onReserve={() => openFutureEditor()}
+        onSpent={onShowSpent}
+        starters={{ [FlowStep.Recurring]: <Starters items={recurring} />, [FlowStep.Reserve]: <Starters items={futures} /> }}
+      />
+    </View>
   );
 }
 
@@ -289,7 +327,7 @@ export function PlanView({ onShowSpent, onScrollTo }: PlanViewProps) {
     else onScrollTo(anchors.current.income);
   }
 
-  if (overview.isEmpty) return <EmptyPlan overview={overview} />;
+  if (overview.isEmpty) return <EmptyPlan overview={overview} onShowSpent={onShowSpent} />;
 
   return (
     <View style={styles.view}>

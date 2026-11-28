@@ -69,6 +69,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
           <Stack.Screen name="activity" options={headerScreenOptions} />
           <Stack.Screen name="activity-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />
+          <Stack.Screen name="activities-guide" options={{ ...headerScreenOptions, presentation: 'modal' }} />
           <Stack.Screen name="payment-method-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />
           <Stack.Screen name="payment-perk-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />
           <Stack.Screen name="split-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />

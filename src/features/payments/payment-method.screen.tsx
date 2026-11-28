@@ -457,7 +457,7 @@ export function PaymentMethodScreen() {
             <Text style={styles.switchLabel}>Default for new expenses</Text>
             <Text style={styles.switchHint}>Used when what you say or the bank SMS does not name a payment method.</Text>
           </View>
-          <Switch value={isDefault} onValueChange={toggleDefault} trackColor={{ true: colors.accent }} accessibilityLabel="Default for new expenses" />
+          <Switch style={{ alignSelf: 'center' }} value={isDefault} onValueChange={toggleDefault} trackColor={{ true: colors.accent }} accessibilityLabel="Default for new expenses" />
         </View>
       </View>
 

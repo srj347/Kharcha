@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { SymbolView } from 'expo-symbols';
+import type { ReactNode } from 'react';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
@@ -74,19 +75,23 @@ export interface MoneyFlowProps {
   onRecurring: () => void;
   onReserve: () => void;
   onSpent: () => void;
+  // For an empty plan: every step shows, with these quick starts under their row.
+  starters?: Partial<Record<FlowStep, ReactNode>>;
 }
 
-export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent }: MoneyFlowProps) {
+export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent, starters }: MoneyFlowProps) {
   const { totals, freePaise, perDayPaise, daysLeft, period, todayKey, salaryDay } = overview;
   const rounded = Math.round(freePaise / 100) * 100;
-  const over = freePaise < 0;
   const noIncome = totals.incomePaise === 0;
-  const rows = flowRows(totals);
+  // With no income there is no real free amount, so it is never "over".
+  const over = freePaise < 0 && !noIncome;
+  const rows = flowRows(totals, starters !== undefined);
 
   const paid = overview.due.filter((item) => item.state === DueState.Paid || item.state === DueState.Assumed).length;
   const counted = overview.due.filter((item) => item.state !== DueState.Skipped).length;
   const goals = overview.reserves.filter((reserve) => reserve.partPaise > 0).map((reserve) => reserve.future.name);
-  const incomeName = overview.incomes.length === 1 ? overview.incomes[0].name : 'Income';
+  let incomeName = overview.incomes.length === 1 ? overview.incomes[0].name : 'Income';
+  if (overview.incomes.length === 0) incomeName = 'Salary';
 
   const days = `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`;
   const pace = salaryDay ? `${days} to payday` : `${days} left`;
@@ -95,7 +100,7 @@ export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent 
   if (noIncome) caption = 'Add your income to see what is really free';
 
   const text: Record<FlowStep, StepText> = {
-    [FlowStep.Income]: { label: incomeName, color: FLOW_COLORS.income, sign: '', detail: noIncome ? 'Add' : undefined, onPress: onIncome, chevron: noIncome },
+    [FlowStep.Income]: { label: incomeName, color: FLOW_COLORS.income, sign: '', onPress: onIncome },
     [FlowStep.Recurring]: { label: 'EMIs and bills', detail: counted > 0 ? `${paid} of ${counted} paid` : undefined, color: FLOW_COLORS.recurring, sign: '−', onPress: onRecurring },
     [FlowStep.Reserve]: { label: 'Set aside', detail: goals.join(', '), color: FLOW_COLORS.reserve, sign: '−', onPress: onReserve },
     [FlowStep.Spent]: {
@@ -119,7 +124,13 @@ export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent 
         </View>
       </View>
 
-      <FreeAmount rounded={rounded} over={over} />
+      {noIncome ? (
+        <Text style={[styles.amount, styles.amountUnknown]} accessibilityLabel="Free to spend, not known yet">
+          ₹ —
+        </Text>
+      ) : (
+        <FreeAmount rounded={rounded} over={over} />
+      )}
       <Animated.Text key={caption} entering={fadeIn()} style={[styles.caption, over && styles.captionOver]}>
         {caption}
       </Animated.Text>
@@ -128,13 +139,16 @@ export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent 
         {rows.map((row) => {
           const step = text[row.step];
           const isFree = row.step === FlowStep.Free;
-          const amount = `${step.sign}${formatINR(row.amountPaise)}`;
+          // An empty income or plan part asks to be added instead of showing ₹0.
+          const blank = row.amountPaise === 0 && row.step !== FlowStep.Spent && !isFree;
+          const amount = isFree && noIncome ? '—' : `${step.sign}${formatINR(row.amountPaise)}`;
+          const detail = blank ? 'Add' : step.detail;
           return (
             <View key={row.step}>
               {isFree ? <View style={styles.rule} /> : null}
               <Pressable
                 accessibilityRole={step.onPress ? 'button' : undefined}
-                accessibilityLabel={`${step.label}, ${amount}${step.detail ? `, ${step.detail}` : ''}`}
+                accessibilityLabel={`${step.label}, ${blank ? '' : `${amount}, `}${detail ?? ''}`}
                 disabled={!step.onPress}
                 onPress={() => {
                   void Haptics.selectionAsync();
@@ -145,18 +159,19 @@ export function MoneyFlow({ overview, onIncome, onRecurring, onReserve, onSpent 
                   <Text style={[styles.label, isFree && styles.labelStrong]} numberOfLines={1}>
                     {step.label}
                   </Text>
-                  {step.detail ? (
-                    <Text style={styles.detail} numberOfLines={1}>
-                      {step.detail}
+                  {detail ? (
+                    <Text style={[styles.detail, blank && styles.detailAdd]} numberOfLines={1}>
+                      {detail}
                     </Text>
                   ) : (
                     <View style={styles.spacer} />
                   )}
-                  <Text style={[styles.value, isFree && styles.valueStrong, isFree && { color: step.color }]}>{amount}</Text>
-                  {step.chevron ? <SymbolView name="chevron.right" size={11} weight="semibold" tintColor={colors.textMuted} /> : null}
+                  {!blank ? <Text style={[styles.value, isFree && styles.valueStrong, isFree && { color: step.color }]}>{amount}</Text> : null}
+                  {step.chevron || blank ? <SymbolView name="chevron.right" size={11} weight="semibold" tintColor={colors.textMuted} /> : null}
                 </View>
                 {!noIncome ? <FlowBar row={row} color={step.color} /> : null}
               </Pressable>
+              {starters?.[row.step]}
             </View>
           );
         })}

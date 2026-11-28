@@ -13,22 +13,25 @@ import { CATEGORY_SYMBOLS } from '@/shared/constants/category-icons';
 import { colors, tintColors } from '@/shared/styles/tokens';
 
 import { styles } from './category-editor.styles';
+import { KeywordField } from './keyword-field.component';
+import { addKeywords, joinKeywords } from './keywords';
 
 const DEFAULT_ICON = 'square.grid.2x2';
 const MAX_DESCRIPTION = 250;
-const MAX_KEYWORDS_TEXT = 300;
+// The count shows only near the limit, where it helps.
+const DESCRIPTION_COUNT_FROM = 200;
 
 function openAiRules() {
   router.push('/settings/ai-rules');
 }
 
 // The title row of one AI field: what it is, and how much of it is used.
-function FieldHeader({ symbol, title, meta }: { symbol: SFSymbol; title: string; meta: string }) {
+function FieldHeader({ symbol, title, meta }: { symbol: SFSymbol; title: string; meta?: string }) {
   return (
     <View style={styles.fieldHeader}>
       <SymbolView name={symbol} size={15} tintColor={colors.accent} />
       <Text style={styles.fieldTitle}>{title}</Text>
-      <Text style={styles.fieldMeta}>{meta}</Text>
+      {meta ? <Text style={styles.fieldMeta}>{meta}</Text> : null}
     </View>
   );
 }
@@ -40,13 +43,14 @@ export function CategoryEditorScreen() {
   const [icon, setIcon] = useState(existing?.icon ?? DEFAULT_ICON);
   const [tint, setTint] = useState<CategoryTint>(existing?.tint ?? 'green');
   const [description, setDescription] = useState(existing?.description ?? '');
-  const [keywords, setKeywords] = useState(existing?.keywords ?? '');
+  const [keywords, setKeywords] = useState(() => keywordList(existing?.keywords ?? ''));
+  const [keywordDraft, setKeywordDraft] = useState('');
   const canSave = name.trim().length > 0;
-  const keywordWords = keywordList(keywords);
 
   function save() {
     if (!canSave) return;
-    const input = { name, icon, tint, description, keywords };
+    // A word still in the keyword box counts too: the user meant to add it.
+    const input = { name, icon, tint, description, keywords: joinKeywords(addKeywords(keywords, keywordDraft)) };
     try {
       if (existing) updateCategory(existing.id, input);
       else createCategory(input);
@@ -136,17 +140,21 @@ export function CategoryEditorScreen() {
         })}
       </View>
 
-      <Text style={styles.label}>TELL THE AI WHAT GOES HERE</Text>
-      <Text style={styles.sectionHint}>The AI reads both when it picks a category for what you say or for a bank SMS.</Text>
+      <Text style={styles.label}>HELP THE AI PICK THIS CATEGORY</Text>
+      <Text style={styles.sectionHint}>The AI reads these when it sorts what you say or a bank SMS.</Text>
 
       <View style={styles.field}>
-        <FieldHeader symbol="text.alignleft" title="Description" meta={`${description.length}/${MAX_DESCRIPTION}`} />
-        <Text style={styles.fieldHint}>In your own words: what belongs here, and what does not.</Text>
+        <FieldHeader
+          symbol="text.alignleft"
+          title="Description"
+          meta={description.length >= DESCRIPTION_COUNT_FROM ? `${description.length}/${MAX_DESCRIPTION}` : undefined}
+        />
+        <Text style={styles.fieldHint}>What belongs here, and what does not.</Text>
         {/* 250 characters: the AI reads every category's text, inside a small context window. */}
         <TextInput
           value={description}
           onChangeText={setDescription}
-          placeholder="Haircuts, salon, spa, grooming. Not gym, that is Health."
+          placeholder="For example: haircuts, salon, spa. Not gym, that is Health."
           placeholderTextColor={colors.textMuted}
           style={[styles.fieldInput, styles.descriptionInput]}
           multiline
@@ -160,39 +168,16 @@ export function CategoryEditorScreen() {
         <FieldHeader
           symbol="tag"
           title="Keywords"
-          meta={keywordWords.length > 0 ? `${Math.min(keywordWords.length, MAX_KEYWORDS_PER_CATEGORY)}/${MAX_KEYWORDS_PER_CATEGORY} used` : 'optional'}
+          meta={keywords.length > 0 ? `${Math.min(keywords.length, MAX_KEYWORDS_PER_CATEGORY)}/${MAX_KEYWORDS_PER_CATEGORY}` : 'Optional'}
         />
-        <Text style={styles.fieldHint}>Exact words you say or see in a bank SMS: shop names, apps, brands. Put a comma between words.</Text>
-        <TextInput
-          value={keywords}
-          onChangeText={setKeywords}
-          placeholder="lakme, looks, naturals"
-          placeholderTextColor={colors.textMuted}
-          style={styles.fieldInput}
-          autoCapitalize="none"
-          autoCorrect={false}
-          maxLength={MAX_KEYWORDS_TEXT}
-          accessibilityLabel="Keywords"
-          accessibilityHint="Shop names, apps or brands, with a comma between words"
-        />
-        {keywordWords.length > 0 ? (
-          <View style={styles.keywordChips}>
-            {keywordWords.map((word, index) => (
-              <Text key={`${word}-${index}`} style={[styles.keywordChip, index >= MAX_KEYWORDS_PER_CATEGORY && styles.keywordChipUnused]}>
-                {word}
-              </Text>
-            ))}
-          </View>
-        ) : null}
-        {keywordWords.length > MAX_KEYWORDS_PER_CATEGORY ? (
-          <Text style={styles.fieldHint}>The AI reads only the first {MAX_KEYWORDS_PER_CATEGORY} words. Put the most useful ones first.</Text>
-        ) : null}
+        <Text style={styles.fieldHint}>Shop names, apps or brands you say or see in a bank SMS.</Text>
+        <KeywordField keywords={keywords} onChangeKeywords={setKeywords} draft={keywordDraft} onChangeDraft={setKeywordDraft} />
       </View>
 
       <Pressable accessibilityRole="link" onPress={openAiRules} style={styles.rulesTip}>
         <SymbolView name="sparkles" size={16} tintColor={colors.accent} />
         <Text style={styles.rulesTipText}>
-          Must a word always go here? <Text style={styles.rulesTipLink}>Add an AI rule</Text>
+          Keywords are hints. To always send a word here, <Text style={styles.rulesTipLink}>add a rule</Text>
         </Text>
       </Pressable>
 

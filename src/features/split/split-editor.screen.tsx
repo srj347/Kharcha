@@ -244,7 +244,7 @@ export function SplitEditorScreen() {
             <Text style={common.rowMeta}>{mode === SplitMode.Equal ? (includeMe ? 'Your share counts as your spend' : 'You paid for them') : 'What is left is yours'}</Text>
           </View>
           {mode === SplitMode.Equal ? (
-            <Switch value={includeMe} onValueChange={setIncludeMe} trackColor={{ true: colors.accent }} accessibilityLabel="Include me in the split" />
+            <Switch style={{ alignSelf: 'center' }} value={includeMe} onValueChange={setIncludeMe} trackColor={{ true: colors.accent }} accessibilityLabel="Include me in the split" />
           ) : (
             <Text style={[common.rowAmount, !outcome.ok && common.mutedAmount]}>{mine !== null ? formatINR(mine) : '—'}</Text>
           )}

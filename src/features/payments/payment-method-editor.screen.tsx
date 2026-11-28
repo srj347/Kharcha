@@ -537,7 +537,7 @@ export function PaymentMethodEditorScreen() {
             <Text style={styles.switchLabel}>Default for new expenses</Text>
             <Text style={styles.switchHint}>Every new expense gets it, unless you say another way to pay.</Text>
           </View>
-          <Switch value={isDefault} onValueChange={setIsDefault} trackColor={{ true: colors.accent }} accessibilityLabel="Default for new expenses" />
+          <Switch style={{ alignSelf: 'center' }} value={isDefault} onValueChange={setIsDefault} trackColor={{ true: colors.accent }} accessibilityLabel="Default for new expenses" />
         </View>
 
         {hasSecret ? (

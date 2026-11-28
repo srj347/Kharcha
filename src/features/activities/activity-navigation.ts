@@ -24,6 +24,10 @@ export function openActivityEditor(params: { id?: string; template?: ActivityTem
   router.push({ pathname: '/activity-editor', params: id ? { id } : template ? { ...template } : {} });
 }
 
+export function openActivitiesGuide() {
+  router.push('/activities-guide');
+}
+
 export function openActivity(id: string) {
   router.push({ pathname: '/activity', params: { id } });
 }

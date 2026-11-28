@@ -147,7 +147,7 @@ export function SwitchRow({ label, hint, value, onChange, first }: SwitchRowProp
         <Text style={styles.switchLabel}>{label}</Text>
         {hint ? <Text style={styles.switchHint}>{hint}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.accent }} accessibilityLabel={label} />
+      <Switch style={{ alignSelf: 'center' }} value={value} onValueChange={onChange} trackColor={{ true: colors.accent }} accessibilityLabel={label} />
     </View>
   );
 }

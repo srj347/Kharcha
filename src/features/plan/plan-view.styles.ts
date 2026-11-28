@@ -200,27 +200,20 @@ export const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.text,
   },
-  empty: {
-    gap: spacing.lg,
-    paddingTop: spacing.lg,
+  starters: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    paddingHorizontal: spacing.sm,
+    paddingBottom: spacing.xs,
   },
-  emptyBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accentSoft,
+  starter: {
+    height: 30,
+    gap: 5,
+    paddingHorizontal: spacing.sm + 2,
   },
-  emptyTitle: {
-    fontSize: fontSizes.title - 4,
-    fontWeight: '700',
-    letterSpacing: -0.4,
+  starterText: {
+    fontSize: fontSizes.caption,
     color: colors.text,
-  },
-  emptyText: {
-    fontSize: fontSizes.body,
-    lineHeight: 22,
-    color: colors.textMuted,
   },
 });

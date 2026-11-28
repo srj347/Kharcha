@@ -26,6 +26,16 @@ describe('money flow', () => {
     expect(flowRows(totals(1_000, 0, 0, 0, 200))[1].amountPaise).toBe(200 * L);
   });
 
+  it('keeps every step for an empty plan', () => {
+    expect(flowRows(totals(0, 0, 0, 3_000), true).map((row) => row.step)).toEqual([
+      FlowStep.Income,
+      FlowStep.Recurring,
+      FlowStep.Reserve,
+      FlowStep.Spent,
+      FlowStep.Free,
+    ]);
+  });
+
   it('fits everything when more goes out than comes in', () => {
     const rows = flowRows(totals(50_000, 40_000, 0, 20_000));
     expect(round(rows)).toEqual([

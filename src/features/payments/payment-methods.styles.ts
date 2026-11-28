@@ -16,45 +16,8 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.3,
     color: colors.textMuted,
   },
-  empty: {
-    gap: spacing.sm,
-    padding: spacing.xl,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface,
-  },
-  emptyTitle: {
-    fontSize: fontSizes.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  emptyText: {
-    fontSize: fontSizes.body,
-    lineHeight: 21,
-    color: colors.textMuted,
-  },
-  tiles: {
-    marginTop: spacing.sm,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  tile: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    minHeight: 72,
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radii.md,
-    backgroundColor: colors.accentSoft,
-    justifyContent: 'center',
-  },
   tilePressed: {
     opacity: 0.7,
-  },
-  tileText: {
-    fontSize: fontSizes.body,
-    fontWeight: '600',
-    color: colors.text,
   },
   footnote: {
     paddingHorizontal: spacing.lg,

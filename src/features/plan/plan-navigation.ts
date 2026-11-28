@@ -35,7 +35,12 @@ export function openIncomeEditor(params: { id?: string; salary?: boolean } = {})
 export function chooseWhatToAdd() {
   const options = ['Recurring payment', 'Future expense', 'Income', 'Cancel'];
   ActionSheetIOS.showActionSheetWithOptions(
-    { title: 'Add to your plan', message: 'An EMI, rent or bill · a trip or fees ahead · salary or other income', options, cancelButtonIndex: 3 },
+    {
+      title: 'Add to your plan',
+      message: 'Recurring payment: EMI, rent, bills\nFuture expense: a trip, school fees\nIncome: salary, freelance work',
+      options,
+      cancelButtonIndex: 3,
+    },
     (index) => {
       if (index === 0) openRecurringEditor();
       if (index === 1) openFutureEditor();

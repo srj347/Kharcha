@@ -138,7 +138,7 @@ export function PaymentPerkEditorScreen() {
               <View style={styles.switchText}>
                 <Text style={styles.switchLabel}>Has an end date</Text>
               </View>
-              <Switch value={hasEnd} onValueChange={setHasEnd} trackColor={{ true: colors.accent }} accessibilityLabel="Has an end date" />
+              <Switch style={{ alignSelf: 'center' }} value={hasEnd} onValueChange={setHasEnd} trackColor={{ true: colors.accent }} accessibilityLabel="Has an end date" />
             </View>
             {hasEnd ? (
               <View style={styles.switchRow}>

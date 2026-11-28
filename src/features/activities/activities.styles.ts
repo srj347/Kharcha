@@ -42,22 +42,13 @@ export const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   empty: {
-    alignItems: 'center',
     gap: spacing.md,
-    paddingTop: spacing.xxxl,
   },
   emptyTitle: {
+    paddingHorizontal: spacing.xs,
     fontSize: fontSizes.heading,
     fontWeight: '600',
-    textAlign: 'center',
     color: colors.text,
-  },
-  emptyText: {
-    paddingHorizontal: spacing.lg,
-    fontSize: fontSizes.body,
-    lineHeight: 21,
-    textAlign: 'center',
-    color: colors.textMuted,
   },
   templates: {
     flexDirection: 'row',
@@ -79,6 +70,23 @@ export const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colors.surfaceMuted,
+  },
+  guideLink: {
+    alignSelf: 'center',
+    minHeight: MIN_TOUCH_SIZE,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  guideLinkPressed: {
+    opacity: 0.6,
+  },
+  guideLinkText: {
+    fontSize: fontSizes.body,
+    fontWeight: '500',
+    color: colors.accent,
   },
   templateText: {
     fontSize: fontSizes.body,

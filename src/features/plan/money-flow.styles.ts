@@ -52,6 +52,9 @@ export const styles = StyleSheet.create({
   amountOver: {
     color: colors.danger,
   },
+  amountUnknown: {
+    color: colors.textMuted,
+  },
   caption: {
     fontSize: fontSizes.body,
     color: colors.textMuted,
@@ -88,6 +91,11 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: fontSizes.caption,
     color: colors.textMuted,
+  },
+  detailAdd: {
+    textAlign: 'right',
+    fontWeight: '600',
+    color: colors.accent,
   },
   spacer: {
     flex: 1,

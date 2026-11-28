@@ -55,7 +55,7 @@ export function SummarySettings() {
           last={!on}
           symbol="bell.badge"
           label="Daily summary"
-          trailing={<Switch value={on} onValueChange={toggle} trackColor={{ true: colors.accent }} accessibilityLabel="Daily summary" />}
+          trailing={<Switch style={{ alignSelf: 'center' }} value={on} onValueChange={toggle} trackColor={{ true: colors.accent }} accessibilityLabel="Daily summary" />}
         />
         {on ? (
           <ListRow

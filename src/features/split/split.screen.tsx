@@ -19,6 +19,7 @@ import { chooseCollectMethod } from './choose-payee';
 import { getCollectMethod } from './payee';
 import { PersonAvatar } from './person-avatar.component';
 import { common } from './split-common.styles';
+import { SplitEmpty } from './split-empty.component';
 import { firstName, joinNames } from './split-format';
 import { openSplitDetail, openSplitEditor, openSplitPerson, openSplitShare } from './split-navigation';
 import { styles } from './split.styles';
@@ -187,17 +188,7 @@ export function SplitScreen() {
         </Animated.View>
       ) : null}
 
-      {isEmpty ? (
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <SymbolView name="person.2.fill" size={30} tintColor={colors.accent} />
-          </View>
-          <Text style={styles.emptyTitle}>Split a bill in seconds</Text>
-          <Text style={styles.emptyText}>
-            Pick an expense below, or tap Split on any expense. Kharcha works out each share and makes a UPI QR with the amount filled in.
-          </Text>
-        </View>
-      ) : null}
+      {isEmpty ? <SplitEmpty /> : null}
 
       {open.length > 0 ? (
         <Animated.View layout={layout()}>

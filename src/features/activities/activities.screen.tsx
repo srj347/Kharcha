@@ -10,7 +10,8 @@ import { useNow } from '@/shared/hooks/use-now.hook';
 import { colors } from '@/shared/styles/tokens';
 
 import { ActivityCard } from './activity-card.component';
-import { ACTIVITY_TEMPLATES, openActivity, openActivityEditor } from './activity-navigation';
+import { ActivityExplainer, ActivityWays } from './activity-explainer.component';
+import { ACTIVITY_TEMPLATES, openActivitiesGuide, openActivity, openActivityEditor } from './activity-navigation';
 import { styles } from './activities.styles';
 
 const TAB_BAR_SPACE = 96;
@@ -26,11 +27,8 @@ function openNew() {
 function EmptyState() {
   return (
     <View style={styles.empty}>
-      <SymbolView name="flag" size={32} tintColor={colors.accent} />
       <Text style={styles.emptyTitle}>See what each trip or goal cost</Text>
-      <Text style={styles.emptyText}>
-        Make an activity, then add expenses to it from any category. Say “lunch in Goa 800” and Kharcha puts it in your Goa trip.
-      </Text>
+      <ActivityExplainer />
       <Text style={styles.sectionTitle}>START WITH</Text>
       <View style={styles.templates}>
         {ACTIVITY_TEMPLATES.map((template) => (
@@ -45,6 +43,7 @@ function EmptyState() {
           </Pressable>
         ))}
       </View>
+      <ActivityWays />
     </View>
   );
 }
@@ -84,6 +83,17 @@ export function ActivitiesScreen() {
             <ActivityCard key={activity.id} activity={activity} ongoing={false} now={now} onPress={openActivity} />
           ))}
         </>
+      ) : null}
+
+      {activities.length > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={openActivitiesGuide}
+          hitSlop={8}
+          style={({ pressed }) => [styles.guideLink, pressed && styles.guideLinkPressed]}>
+          <SymbolView name="questionmark.circle" size={16} tintColor={colors.accent} />
+          <Text style={styles.guideLinkText}>How activities work</Text>
+        </Pressable>
       ) : null}
     </TabScrollView>
   );

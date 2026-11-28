@@ -115,19 +115,19 @@ export function SettingsScreen() {
           symbol="flag"
           label="Activities"
           trailing={
-            <Switch value={activitiesOn} onValueChange={toggleActivities} trackColor={{ true: colors.accent }} accessibilityLabel="Activities" />
+            <Switch style={{ alignSelf: 'center' }} value={activitiesOn} onValueChange={toggleActivities} trackColor={{ true: colors.accent }} accessibilityLabel="Activities" />
           }
         />
         <ListRow
           symbol="person.2"
           label="Split expenses"
-          trailing={<Switch value={splitOn} onValueChange={toggleSplit} trackColor={{ true: colors.accent }} accessibilityLabel="Split expenses" />}
+          trailing={<Switch style={{ alignSelf: 'center' }} value={splitOn} onValueChange={toggleSplit} trackColor={{ true: colors.accent }} accessibilityLabel="Split expenses" />}
         />
         <ListRow
           last
           symbol="calendar.badge.clock"
           label="Plan"
-          trailing={<Switch value={planOn} onValueChange={togglePlan} trackColor={{ true: colors.accent }} accessibilityLabel="Plan" />}
+          trailing={<Switch style={{ alignSelf: 'center' }} value={planOn} onValueChange={togglePlan} trackColor={{ true: colors.accent }} accessibilityLabel="Plan" />}
         />
       </View>
 

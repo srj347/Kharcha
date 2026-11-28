@@ -139,7 +139,7 @@ export function ActivityEditorScreen() {
               <Text style={styles.switchLabel}>Add new expenses here</Text>
               <Text style={styles.switchHint}>Every expense you add joins this activity until you turn this off. Good for a trip.</Text>
             </View>
-            <Switch value={ongoing} onValueChange={setOngoing} trackColor={{ true: colors.accent }} accessibilityLabel="Add new expenses here" />
+            <Switch style={{ alignSelf: 'center' }} value={ongoing} onValueChange={setOngoing} trackColor={{ true: colors.accent }} accessibilityLabel="Add new expenses here" />
           </View>
         </View>
       ) : null}

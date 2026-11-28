@@ -20,7 +20,8 @@ export interface FlowRow {
   width: number; // 0 to 1
 }
 
-export function flowRows(totals: PeriodTotals): FlowRow[] {
+// `keepEmpty` keeps the empty plan parts, so an empty plan shows every step.
+export function flowRows(totals: PeriodTotals, keepEmpty = false): FlowRow[] {
   const spentPaise = totals.spentPaise + totals.cardGapPaise;
   const deductions: [FlowStep, number][] = [
     [FlowStep.Recurring, totals.recurringPaise],
@@ -36,7 +37,7 @@ export function flowRows(totals: PeriodTotals): FlowRow[] {
   let left = Math.max(totals.incomePaise, out);
   deductions.forEach(([step, amount]) => {
     // Spent always shows, so the user can open it; empty plan parts are hidden.
-    if (amount === 0 && step !== FlowStep.Spent) return;
+    if (amount === 0 && step !== FlowStep.Spent && !keepEmpty) return;
     left -= amount;
     rows.push({ step, amountPaise: amount, start: Math.max(0, left) / scale, width: amount / scale });
   });

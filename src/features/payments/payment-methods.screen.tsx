@@ -19,10 +19,9 @@ import { NetworkMark } from './payment-card.component';
 import { billingDates, daysUntil, DUE_SOON_DAYS, DUE_URGENT_DAYS, isBillPaid, relativeDays } from './payment-billing';
 import { isCard, KIND_LABELS, KIND_SYMBOLS, maskedNumber, shortLabel } from './payment-format';
 import { groupByBank, matchesSearch } from './payment-groups';
-import { chooseKindToAdd, openPaymentEditor, openPaymentMethod } from './payment-navigation';
+import { chooseKindToAdd, openPaymentMethod } from './payment-navigation';
+import { PaymentMethodsEmpty } from './payment-methods-empty.component';
 import { styles } from './payment-methods.styles';
-
-const ADD_TILES = [PaymentKind.CreditCard, PaymentKind.DebitCard, PaymentKind.BankAccount, PaymentKind.Upi];
 
 function AddButton() {
   return <HeaderButton label="Add" accessibilityLabel="Add a payment method" onPress={chooseKindToAdd} />;
@@ -171,27 +170,7 @@ export function PaymentMethodsScreen() {
         }}
       />
 
-      {onlyCash ? (
-        <Animated.View entering={enter()} style={styles.empty}>
-          <Text style={styles.emptyTitle}>Your cards, one tap away</Text>
-          <Text style={styles.emptyText}>
-            Save your cards, bank accounts and UPI IDs once. When someone asks for them, share them on WhatsApp in two taps.
-          </Text>
-          <View style={styles.tiles}>
-            {ADD_TILES.map((kind) => (
-              <Pressable
-                key={kind}
-                accessibilityRole="button"
-                accessibilityLabel={`Add ${KIND_LABELS[kind]}`}
-                onPress={() => openPaymentEditor({ kind })}
-                style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}>
-                <SymbolView name={KIND_SYMBOLS[kind] as SFSymbol} size={22} tintColor={colors.accent} />
-                <Text style={styles.tileText}>{kind === PaymentKind.Upi ? 'UPI ID' : KIND_LABELS[kind]}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </Animated.View>
-      ) : null}
+      {onlyCash ? <PaymentMethodsEmpty /> : null}
 
       {!searching && dueSoon.length > 0 ? (
         <>
@@ -252,7 +231,8 @@ export function PaymentMethodsScreen() {
 
       {searching && groups.length === 0 ? <Text style={styles.noResults}>No payment method matches “{query.trim()}”.</Text> : null}
 
-      {searching ? null : (
+      {/* With only Cash and no default, the default row offers nothing yet. */}
+      {searching || (onlyCash && !defaultMethod) ? null : (
         <>
           <Text style={styles.sectionTitle}>NEW EXPENSES</Text>
           <ListRow
@@ -266,14 +246,16 @@ export function PaymentMethodsScreen() {
           <Text style={styles.footnote}>
             Say how you paid, like “500 on Swiggy with HDFC card”, or let a bank SMS show the card. Otherwise every new expense gets the default.
           </Text>
-
-          <View style={styles.lockNote}>
-            <SymbolView name="lock.fill" size={13} tintColor={colors.textMuted} />
-            <Text style={styles.lockText}>
-              Full numbers, CVVs and PINs stay in the iOS Keychain on this iPhone. Kharcha asks for Face ID before it shows, copies or shares them.
-            </Text>
-          </View>
         </>
+      )}
+
+      {searching ? null : (
+        <View style={styles.lockNote}>
+          <SymbolView name="lock.fill" size={13} tintColor={colors.textMuted} />
+          <Text style={styles.lockText}>
+            Full numbers, CVVs and PINs stay in the iOS Keychain on this iPhone. Kharcha asks for Face ID before it shows, copies or shares them.
+          </Text>
+        </View>
       )}
     </ScrollView>
   );

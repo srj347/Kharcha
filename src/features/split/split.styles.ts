@@ -89,30 +89,4 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.accent,
   },
-  empty: {
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.sm,
-  },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accentSoft,
-  },
-  emptyTitle: {
-    fontSize: fontSizes.heading,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  emptyText: {
-    paddingHorizontal: spacing.lg,
-    fontSize: fontSizes.body,
-    lineHeight: 21,
-    textAlign: 'center',
-    color: colors.textMuted,
-  },
 });
