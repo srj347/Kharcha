@@ -139,6 +139,33 @@ export const styles = StyleSheet.create({
     marginTop: spacing.lg,
     paddingHorizontal: spacing.xl,
   },
+  // Takes the keypad's place for a bill: its total comes from the items.
+  billButton: {
+    height: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+    marginHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.md,
+    borderCurve: 'continuous',
+    backgroundColor: colors.accentSoft,
+  },
+  billButtonPressed: {
+    opacity: 0.7,
+  },
+  billButtonText: {
+    flex: 1,
+    fontSize: fontSizes.body,
+    fontWeight: '500',
+    color: colors.text,
+  },
+  billButtonAction: {
+    fontSize: fontSizes.body,
+    fontWeight: '600',
+    color: colors.accent,
+  },
   saveButton: {
     marginTop: spacing.lg,
     marginHorizontal: spacing.xl,

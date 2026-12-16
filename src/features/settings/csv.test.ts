@@ -23,6 +23,7 @@ function row(overrides: Partial<TransactionRow>): TransactionRow {
     paymentMethodLabel: null,
     mySharePaise: null,
     splitMode: null,
+    billItemCount: 0,
     ...overrides,
   };
 }

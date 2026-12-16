@@ -5,9 +5,11 @@ import { useEffect } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { getBill } from '@/db/bills.repo';
 import { getSplitShares, getSplitSummary, removeSplit, setSharePaid } from '@/db/splits.repo';
 import { SplitMode, type SplitShare } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { itemNames, personBill } from '@/features/bills/bill-format';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { HeaderButton } from '@/shared/components/header-button.component';
 import { colors } from '@/shared/styles/tokens';
@@ -29,8 +31,11 @@ interface DetailParams {
 
 export function SplitDetailScreen() {
   const { transactionId = '' } = useLocalSearchParams<DetailParams>();
-  const data = useDbQuery(() => ({ summary: getSplitSummary(transactionId), shares: getSplitShares(transactionId) }), `split-detail-${transactionId}`);
-  const { summary, shares } = data;
+  const data = useDbQuery(
+    () => ({ summary: getSplitSummary(transactionId), shares: getSplitShares(transactionId), bill: getBill(transactionId) }),
+    `split-detail-${transactionId}`,
+  );
+  const { summary, shares, bill } = data;
 
   // The expense was deleted or its split removed somewhere else: leave.
   useEffect(() => {
@@ -50,7 +55,9 @@ export function SplitDetailScreen() {
   const title = expense.note || expense.categoryName;
   const mine = expense.mySharePaise ?? 0;
   const settled = summary.paidCount === summary.peopleCount;
-  const how = expense.splitMode === SplitMode.Custom ? 'by amount' : 'equally';
+  const how = bill ? 'by items' : expense.splitMode === SplitMode.Custom ? 'by amount' : 'equally';
+  // A bill: each row says what the person had.
+  const itemsOf = (personId: string | null, sharePaise: number) => (bill ? itemNames(personBill(bill, personId, sharePaise).items) : '');
 
   function toggle(share: SplitShare) {
     const paid = share.paidAt === null;
@@ -128,7 +135,9 @@ export function SplitDetailScreen() {
                 <Text style={[common.rowTitle, paid && styles.paidName]} numberOfLines={1}>
                   {share.personName}
                 </Text>
-                <Text style={common.rowMeta}>{paid ? 'Paid' : 'Owes you'}</Text>
+                <Text style={common.rowMeta} numberOfLines={2}>
+                  {[paid ? 'Paid' : 'Owes you', itemsOf(share.personId, share.sharePaise)].filter(Boolean).join(' · ')}
+                </Text>
               </View>
               <Text style={[common.rowAmount, paid && common.mutedAmount]}>{formatINR(share.sharePaise)}</Text>
               {!paid ? (
@@ -153,7 +162,9 @@ export function SplitDetailScreen() {
             </View>
             <View style={common.rowText}>
               <Text style={common.rowTitle}>You</Text>
-              <Text style={common.rowMeta}>Counts as your spend</Text>
+              <Text style={common.rowMeta} numberOfLines={2}>
+                {['Counts as your spend', itemsOf(null, mine)].filter(Boolean).join(' · ')}
+              </Text>
             </View>
             <Text style={[common.rowAmount, common.mutedAmount]}>{formatINR(mine)}</Text>
           </View>

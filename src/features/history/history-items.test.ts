@@ -23,6 +23,7 @@ function row(id: string, occurredAt: number): TransactionRow {
     paymentMethodLabel: null,
     mySharePaise: null,
     splitMode: null,
+    billItemCount: 0,
   };
 }
 
@@ -54,6 +55,11 @@ describe('buildHistoryItems', () => {
   it('shows category and time as the meta line', () => {
     const items = buildHistoryItems(rows.slice(1, 2), {}, NOW);
     expect(items[1]).toMatchObject({ type: 'row', meta: 'Food · 9:40 am' });
+  });
+
+  it('says how many items a bill has', () => {
+    const bill = [{ ...rows[1], billItemCount: 9 }];
+    expect(buildHistoryItems(bill, {}, NOW)[1]).toMatchObject({ meta: 'Food · 9 items · 9:40 am' });
   });
 
   it('adds the activity to the meta line only when asked', () => {

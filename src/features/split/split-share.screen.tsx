@@ -6,9 +6,11 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getBill } from '@/db/bills.repo';
 import { getPerson, getSplitShares, getSplitSummary, listPersonShares } from '@/db/splits.repo';
 import { SplitMode, type TransactionRow } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { personBill } from '@/features/bills/bill-format';
 import { HeaderButton } from '@/shared/components/header-button.component';
 import { colors } from '@/shared/styles/tokens';
 import { showToast } from '@/shared/toast/toast.store';
@@ -49,8 +51,16 @@ function prepare(transactionId: string | undefined, personId: string | undefined
     const summary = getSplitSummary(transactionId);
     if (!summary) return null;
     const shares = getSplitShares(transactionId);
-    const parts = shares.map((share) => ({ name: share.personName, sharePaise: share.sharePaise, paid: share.paidAt !== null }));
-    const expense = toSplitExpense(summary.transaction);
+    // A bill split by who had what lists each person's items.
+    const bill = getBill(transactionId);
+    const parts = shares.map((share) => ({
+      name: share.personName,
+      sharePaise: share.sharePaise,
+      paid: share.paidAt !== null,
+      bill: bill ? personBill(bill, share.personId, share.sharePaise) : undefined,
+    }));
+    const base = toSplitExpense(summary.transaction);
+    const expense = bill ? { ...base, byItems: true, myBill: personBill(bill, null, base.mySharePaise) } : base;
     if (!personId) return { model: shareGroup(expense, parts, payee, now), phone: null, recipient: null };
     const index = shares.findIndex((share) => share.personId === personId);
     if (index < 0) return null;

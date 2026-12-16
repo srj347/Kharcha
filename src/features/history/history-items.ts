@@ -1,4 +1,5 @@
 import type { TransactionRow } from '@/db/types';
+import { itemCountLabel } from '@/features/bills/bill-format';
 import { dayKey, formatDayLabel, formatTime } from '@/shared/utils/date';
 
 export type HistoryItem =
@@ -21,9 +22,10 @@ export function buildHistoryItems(rows: TransactionRow[], totals: Record<string,
     const next = rows[index + 1];
     const last = !next || dayKey(next.occurredAt) !== day;
     const activity = showActivity && row.activityName ? ` · ${row.activityName}` : '';
+    const billItems = row.billItemCount > 0 ? ` · ${itemCountLabel(row.billItemCount)}` : '';
     // Last, so a long name is cut off before the time is.
     const payment = row.paymentMethodLabel ? ` · ${row.paymentMethodLabel}` : '';
-    items.push({ type: 'row', key: row.id, row, meta: `${row.categoryName}${activity} · ${formatTime(row.occurredAt)}${payment}`, first, last });
+    items.push({ type: 'row', key: row.id, row, meta: `${row.categoryName}${billItems}${activity} · ${formatTime(row.occurredAt)}${payment}`, first, last });
   });
 
   return items;

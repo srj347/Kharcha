@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { listPersonBalances, listRecentUnsplit, listSplits } from '@/db/splits.repo';
 import type { PersonBalance, SplitSummary, TransactionRow } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { openBillEditor } from '@/features/bills/bill-navigation';
+import { itemCountLabel } from '@/features/bills/bill-format';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { TabScrollView } from '@/shared/components/tab-scroll-view.component';
 import { useCountUp } from '@/shared/hooks/use-count-up.hook';
@@ -84,7 +86,7 @@ export function SplitRow({ split, first, now }: { split: SplitSummary; first: bo
           {expense.note || expense.categoryName}
         </Text>
         <Text style={common.rowMeta} numberOfLines={1}>
-          {formatShortDate(expense.occurredAt, now)} · {joinNames(split.names.map(firstName))}
+          {[formatShortDate(expense.occurredAt, now), joinNames(split.names.map(firstName)), itemCountLabel(expense.billItemCount)].filter(Boolean).join(' · ')}
         </Text>
         {!settled ? (
           <View style={common.progressTrack}>
@@ -119,7 +121,7 @@ function RecentRow({ expense, first, now }: { expense: TransactionRow; first: bo
           {expense.note || expense.categoryName}
         </Text>
         <Text style={common.rowMeta}>
-          {formatShortDate(expense.occurredAt, now)} · {formatINR(expense.amountPaise)}
+          {[formatShortDate(expense.occurredAt, now), formatINR(expense.amountPaise), itemCountLabel(expense.billItemCount)].filter(Boolean).join(' · ')}
         </Text>
       </View>
       <Pressable
@@ -176,6 +178,15 @@ export function SplitScreen() {
           <SymbolView name="chevron.right" size={11} weight="semibold" tintColor={colors.onAccent} />
         </Pressable>
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint="Scan or type the items on a bill and pick who had what"
+        onPress={() => openBillEditor()}
+        style={({ pressed }) => [common.secondaryButton, pressed && styles.pressed]}>
+        <SymbolView name="list.bullet.rectangle.portrait" size={17} tintColor={colors.accent} />
+        <Text style={common.secondaryText}>Split a bill by item</Text>
+      </Pressable>
 
       {data.balances.length > 0 ? (
         <Animated.View layout={layout()}>

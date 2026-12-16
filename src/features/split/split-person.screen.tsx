@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { getPerson, listPersonShares, markPersonPaid, markPersonUnpaid, setSharePaid, type PersonShare } from '@/db/splits.repo';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { itemCountLabel } from '@/features/bills/bill-format';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { useNow } from '@/shared/hooks/use-now.hook';
 import { colors } from '@/shared/styles/tokens';
@@ -109,7 +110,7 @@ export function SplitPersonScreen() {
                   {expense.note || expense.categoryName}
                 </Text>
                 <Text style={common.rowMeta}>
-                  {formatShortDate(expense.occurredAt, now)} · of {formatINR(expense.amountPaise)}
+                  {[formatShortDate(expense.occurredAt, now), `of ${formatINR(expense.amountPaise)}`, itemCountLabel(expense.billItemCount)].filter(Boolean).join(' · ')}
                 </Text>
               </View>
               <Text style={[common.rowAmount, paid && common.mutedAmount]}>{formatINR(share.sharePaise)}</Text>

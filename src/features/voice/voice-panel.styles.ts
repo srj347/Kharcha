@@ -104,6 +104,8 @@ export const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: spacing.md,
   },
   actionButton: {

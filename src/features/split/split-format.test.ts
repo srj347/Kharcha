@@ -113,4 +113,47 @@ describe('share messages', () => {
     expect(uneven.qrAmountPaise).toBeNull();
     expect(uneven.summary).toBe('₹1,200 split by amount among 3');
   });
+
+  describe('a bill split by items', () => {
+    const lunch: SplitExpense = {
+      ...dinner,
+      title: 'Karafa',
+      amountPaise: 300000,
+      mySharePaise: 100000,
+      mode: SplitMode.Custom,
+      byItems: true,
+      myBill: { items: [{ name: 'Peppermint Tea', quantity: 1, partPaise: 95000, sharedBy: 1 }], extrasPaise: 5000, extrasLabel: 'Tax and charges', extrasDetail: 'split equally' },
+    };
+    const asha: SplitPart = {
+      name: 'Asha',
+      sharePaise: 200000,
+      paid: false,
+      bill: {
+        items: [
+          { name: 'Matcha', quantity: 4, partPaise: 150000, sharedBy: 2 },
+          { name: 'Latte', quantity: 1, partPaise: 40000, sharedBy: 1 },
+        ],
+        extrasPaise: 10000,
+        extrasLabel: 'Tax and charges',
+        extrasDetail: 'split equally',
+      },
+    };
+
+    it('lists the person’s items and their part of the tax', () => {
+      const model = sharePersonInSplit(lunch, [asha], asha, null, NOW);
+      expect(model.summary).toBe('₹3,000 split by items among 2');
+      expect(model.lines.map((line) => [line.label, line.detail, line.amountPaise])).toEqual([
+        ['Matcha', '×4, shared by 2', 150000],
+        ['Latte', null, 40000],
+        ['Tax and charges', 'split equally', 10000],
+      ]);
+      expect(model.message).toContain('You had:\n• Matcha (×4, shared by 2): ₹1,500\n• Latte: ₹400\n• Tax and charges (split equally): ₹100\n');
+    });
+
+    it('names each person’s items in the group message', () => {
+      const model = shareGroup(lunch, [asha], null, NOW);
+      expect(model.message).toContain('• Asha (Matcha, Latte): ₹2,000');
+      expect(model.message).toContain('• Me (Peppermint Tea): ₹1,000');
+    });
+  });
 });

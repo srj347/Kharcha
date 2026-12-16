@@ -83,8 +83,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Kharcha attaches the photo you choose, like a card or a UPI QR code, to a saved payment method.",
-          "cameraPermission": "Kharcha takes a photo of a card or a UPI QR code to attach it to a saved payment method.",
+          "photosPermission": "Kharcha uses the photo you choose: a bill, to read its items, or a card or UPI QR code, to attach to a saved payment method.",
+          "cameraPermission": "Kharcha takes a photo of a bill to read its items, or of a card or UPI QR code to attach to a saved payment method.",
           "microphonePermission": "Kharcha listens when you open the app so you can say an expense, like \"spent 500 on Swiggy\"."
         }
       ],

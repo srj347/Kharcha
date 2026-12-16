@@ -23,13 +23,14 @@ interface VoicePanelProps {
   onPause: () => void;
   onListen: () => void;
   onType: () => void;
+  onScan: () => void;
 }
 
 function openSettings() {
   void Linking.openSettings();
 }
 
-export function VoicePanel({ status, transcript, problem, hint, level, onPause, onListen, onType }: VoicePanelProps) {
+export function VoicePanel({ status, transcript, problem, hint, level, onPause, onListen, onType, onScan }: VoicePanelProps) {
   const reduceMotion = useReducedMotion();
   const listening = status === VoiceStatus.Listening;
 
@@ -98,6 +99,10 @@ export function VoicePanel({ status, transcript, problem, hint, level, onPause, 
         <Pressable accessibilityRole="button" onPress={onType} style={styles.actionButton}>
           <SymbolView name="keyboard" size={16} tintColor={colors.text} />
           <Text style={styles.actionText}>Type instead</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityHint="Reads the items of a bill from a photo" onPress={onScan} style={styles.actionButton}>
+          <SymbolView name="doc.text.viewfinder" size={16} tintColor={colors.text} />
+          <Text style={styles.actionText}>Scan bill</Text>
         </Pressable>
       </View>
     </View>

@@ -6,6 +6,7 @@ import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { getActivitySummary, getOngoingActivity, setOngoingActivity } from '@/db/activities.repo';
 import { activityCategoryTotals, listTransactions } from '@/db/transactions.repo';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { itemCountLabel } from '@/features/bills/bill-format';
 import { toCategoryBars } from '@/features/insights/insights-math';
 import { CategoryIcon } from '@/shared/components/category-icon.component';
 import { HeaderButton } from '@/shared/components/header-button.component';
@@ -159,7 +160,7 @@ export function ActivityDetailScreen() {
           {data.rows.map((row, index) => (
             <View key={row.id}>
               {index > 0 ? <View style={styles.divider} /> : null}
-              <TransactionRowItem row={row} meta={`${row.categoryName} · ${formatDayLabel(dayKey(row.occurredAt), now)}`} onPress={openEntry} />
+              <TransactionRowItem row={row} meta={[row.categoryName, itemCountLabel(row.billItemCount), formatDayLabel(dayKey(row.occurredAt), now)].filter(Boolean).join(' · ')} onPress={openEntry} />
             </View>
           ))}
         </View>

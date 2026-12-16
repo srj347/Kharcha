@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { listTransactions } from '@/db/transactions.repo';
 import { useDbQuery } from '@/db/use-db-query.hook';
+import { itemCountLabel } from '@/features/bills/bill-format';
 import { TransactionRowItem } from '@/shared/components/transaction-row.component';
 import { useNow } from '@/shared/hooks/use-now.hook';
 import { enter, exit, landed, layout } from '@/shared/motion/motion';
@@ -51,7 +52,7 @@ export function JustAdded({ count = JUST_ADDED_COUNT }: { count?: number }) {
             {index > 0 ? <View style={styles.divider} /> : null}
             <TransactionRowItem
               row={row}
-              meta={`${row.categoryName} · ${describeWhen(row.occurredAt, row.createdAt, now)}`}
+              meta={[row.categoryName, itemCountLabel(row.billItemCount), describeWhen(row.occurredAt, row.createdAt, now)].filter(Boolean).join(' · ')}
               onPress={openEntry}
             />
           </Animated.View>

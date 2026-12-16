@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -75,20 +75,13 @@ export function SplitEditorScreen() {
     getSplitShares(transactionId).map((share) => ({ id: share.personId, name: share.personName, amountText: paiseToInputText(share.sharePaise) })),
   );
   const recent = useDbQuery(() => listRecentPeople(RECENT_PEOPLE), 'split-recent-people');
+  // The header reads the newest save through this ref. A new header on each
+  // render (each letter typed) makes iOS drop letters from the field in use.
+  const saveRef = useRef(() => {});
 
-  if (!expense) {
-    return (
-      <View style={[common.screen, styles.missing]}>
-        <Stack.Screen options={{ title: 'Split' }} />
-        <Text style={common.rowMeta}>This expense was deleted.</Text>
-      </View>
-    );
-  }
-
-  const outcome = compute(expense.amountPaise, mode, includeMe, people);
+  const outcome = compute(expense?.amountPaise ?? 0, mode, includeMe, people);
   const chosenIds = new Set(people.map((person) => person.id));
   const suggestions = recent.filter((person) => !chosenIds.has(person.id));
-  const title = expense.note || expense.categoryName;
 
   function addPerson(person: Person | null) {
     if (!person) return;
@@ -151,6 +144,20 @@ export function SplitEditorScreen() {
     if (!wasSplit) openSplitDetail(expense.id);
   }
 
+  useEffect(() => {
+    saveRef.current = save;
+  });
+
+  if (!expense) {
+    return (
+      <View style={[common.screen, styles.missing]}>
+        <Stack.Screen options={{ title: 'Split' }} />
+        <Text style={common.rowMeta}>This expense was deleted.</Text>
+      </View>
+    );
+  }
+
+  const title = expense.note || expense.categoryName;
   const mine = outcome.ok ? outcome.amounts.mySharePaise : null;
   const status = !outcome.ok
     ? outcome.message
@@ -169,7 +176,7 @@ export function SplitEditorScreen() {
         options={{
           title: wasSplit ? 'Edit split' : 'Split expense',
           headerLeft: () => <HeaderButton label="Cancel" onPress={close} />,
-          headerRight: () => <HeaderButton label="Save" onPress={save} disabled={!outcome.ok} />,
+          headerRight: () => <HeaderButton label="Save" onPress={() => saveRef.current()} disabled={!outcome.ok} />,
         }}
       />
 

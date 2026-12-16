@@ -10,6 +10,7 @@ import { TransactionSource } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
 import { OngoingPill } from '@/features/activities/ongoing-pill.component';
 import { SmsReviewBanner } from '@/features/bank-sms/sms-review-banner.component';
+import { openBillEditor } from '@/features/bills/bill-navigation';
 import { SummaryOffer, useSummaryOffer } from '@/features/daily-summary/summary-offer.component';
 import { saveExpense } from '@/features/entry/save-expense';
 import { extractWithAppleModel, getModelAvailability, prewarmModel } from '@/features/extract/apple-extractor';
@@ -159,6 +160,7 @@ export function AddScreen() {
           onPause={voice.pause}
           onListen={voice.listen}
           onType={openKeypad}
+          onScan={() => openBillEditor()}
         />
         {modelHint ? <Text style={styles.modelHint}>{modelHint}</Text> : null}
         {__DEV__ ? <DevSentenceInput onSubmit={handleSentence} /> : null}

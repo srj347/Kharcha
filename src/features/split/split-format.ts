@@ -2,6 +2,7 @@
 // share card and the WhatsApp message say. No native imports, so unit tests
 // run them directly.
 import { SplitMode, type CategoryTint } from '@/db/types';
+import { itemDetail, itemNames, type PersonBill } from '@/features/bills/bill-format';
 import { formatShortDate } from '@/shared/utils/date';
 import { formatINR } from '@/shared/utils/money';
 
@@ -69,12 +70,15 @@ export interface SplitExpense {
   mySharePaise: number;
   mode: SplitMode;
   occurredAt: number;
+  byItems?: boolean; // a bill split by who had what
+  myBill?: PersonBill; // the user's items, when split by items
 }
 
 export interface SplitPart {
   name: string;
   sharePaise: number;
   paid: boolean;
+  bill?: PersonBill; // the person's items, when split by items
 }
 
 export interface ShareLine {
@@ -101,7 +105,7 @@ function headcount(expense: SplitExpense, othersCount: number): number {
 }
 
 function describeSplit(expense: SplitExpense, othersCount: number): string {
-  const how = expense.mode === SplitMode.Equal ? 'equally' : 'by amount';
+  const how = expense.byItems ? 'by items' : expense.mode === SplitMode.Equal ? 'equally' : 'by amount';
   return `${formatINR(expense.amountPaise)} split ${how} among ${headcount(expense, othersCount)}`;
 }
 
@@ -124,6 +128,13 @@ function bullet(line: ShareLine): string {
   return `• ${line.label}${detail}: ${formatINR(line.amountPaise)}${line.paid ? ' ✓ paid' : ''}`;
 }
 
+// A person's items, then their part of the tax and charges.
+function billLines(bill: PersonBill): ShareLine[] {
+  const items = bill.items.map((item) => ({ label: item.name, detail: itemDetail(item), amountPaise: item.partPaise, paid: false }));
+  if (bill.extrasPaise === 0) return items;
+  return [...items, { label: bill.extrasLabel, detail: bill.extrasDetail, amountPaise: bill.extrasPaise, paid: false }];
+}
+
 // One person's share of one expense.
 export function sharePersonInSplit(expense: SplitExpense, parts: SplitPart[], person: SplitPart, payee: Payee | null, now = Date.now()): ShareModel {
   const others = parts.filter((part) => part !== person).map((part) => firstName(part.name));
@@ -135,11 +146,12 @@ export function sharePersonInSplit(expense: SplitExpense, parts: SplitPart[], pe
     amountPaise: person.sharePaise,
     title,
     summary: describeSplit(expense, parts.length),
-    lines: [],
+    lines: person.bill ? billLines(person.bill) : [],
     qrAmountPaise: person.sharePaise,
     message: [
       `Hi ${firstName(person.name)},`,
       `Your share for *${expense.title}* (${formatShortDate(expense.occurredAt, now)}) is *${formatINR(person.sharePaise)}*.`,
+      ...(person.bill ? ['', 'You had:', ...billLines(person.bill).map(bullet), ''] : []),
       `The bill was ${describeSplit(expense, parts.length)}${among}.`,
       ...payLines(payee, true),
     ].join('\n'),
@@ -176,8 +188,8 @@ export function sharePersonTotal(name: string, items: OwedItem[], payee: Payee |
 // The whole split, for a group chat. The QR has an amount only when every
 // unpaid share is the same.
 export function shareGroup(expense: SplitExpense, parts: SplitPart[], payee: Payee | null, now = Date.now()): ShareModel {
-  const lines: ShareLine[] = parts.map((part) => ({ label: part.name, detail: null, amountPaise: part.sharePaise, paid: part.paid }));
-  if (expense.mySharePaise > 0) lines.push({ label: 'Me', detail: null, amountPaise: expense.mySharePaise, paid: true });
+  const lines: ShareLine[] = parts.map((part) => ({ label: part.name, detail: part.bill ? itemNames(part.bill.items) : null, amountPaise: part.sharePaise, paid: part.paid }));
+  if (expense.mySharePaise > 0) lines.push({ label: 'Me', detail: expense.myBill ? itemNames(expense.myBill.items) : null, amountPaise: expense.mySharePaise, paid: true });
   const unpaid = parts.filter((part) => !part.paid).map((part) => part.sharePaise);
   const sameAmount = unpaid.length > 0 && unpaid.every((share) => share === unpaid[0]) ? unpaid[0] : null;
   const title = titleOf(expense, now);

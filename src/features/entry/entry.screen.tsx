@@ -6,6 +6,7 @@ import { ActionSheetIOS, Alert, Keyboard, Pressable, ScrollView, Text, TextInput
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActivityNameError, createActivity, getActivity, listActivities } from '@/db/activities.repo';
+import { getBill } from '@/db/bills.repo';
 import { listCategoriesByUse } from '@/db/categories.repo';
 import { getDefaultPaymentMethodId, getPaymentMethod, listPaymentMethods } from '@/db/payment-methods.repo';
 import { addSmsReview, deleteSmsReview, getSmsReview } from '@/db/sms-reviews.repo';
@@ -13,6 +14,8 @@ import { deleteTransaction, getTransaction, updateTransaction } from '@/db/trans
 import { CATEGORY_TINTS, TransactionSource, type TransactionRow } from '@/db/types';
 import { useDbQuery } from '@/db/use-db-query.hook';
 import { ongoingActivityIdAt } from '@/features/activities/activity-hints';
+import { openBillEditor } from '@/features/bills/bill-navigation';
+import { deleteBillPhoto } from '@/features/bills/bill-photos';
 import { Feature } from '@/features/flags/feature-flags';
 import { useFeature } from '@/features/flags/use-feature.hook';
 import { PaymentIcon } from '@/features/payments/payment-card.component';
@@ -116,6 +119,8 @@ export function EntryScreen() {
   // The category chosen when the sheet opened stays first, so it is visible.
   const orderedCategories = pinFirst(categories, initial.categoryId);
 
+  // A bill's amount comes from its items: the keypad gives way to the items.
+  const billItemCount = existing?.billItemCount ?? 0;
   const isConfirm = !existing && Boolean(params.rawText);
   // A split said with the expense ("split with Rahul"): applied once saved.
   const [sentenceSplit] = useState(() => (isConfirm ? splitFromParams(params) : null));
@@ -169,14 +174,9 @@ export function EntryScreen() {
     if (sentenceSplit) openSentenceSplit(id, sentenceSplit);
   }
 
-  // Saves the expense first, so a split always starts from a saved expense.
-  function split() {
-    Keyboard.dismiss();
-    if (!form.canSave) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      showToast({ message: 'Enter the amount and pick a category, then split it.' });
-      return;
-    }
+  // Saves the expense first (when it changed), so a split or a bill always
+  // starts from a saved expense. Returns its id, or null.
+  function persistIfChanged(): string | null {
     // An unchanged expense is not saved again, so no "Updated" toast shows.
     const changed =
       !existing ||
@@ -186,11 +186,29 @@ export function EntryScreen() {
       existing.paymentMethodId !== form.paymentMethodId ||
       existing.note !== form.note.trim() ||
       existing.occurredAt !== form.occurredAt;
-    const id = changed ? persist() : existing.id;
+    return changed ? persist() : existing.id;
+  }
+
+  function split() {
+    Keyboard.dismiss();
+    if (!form.canSave) {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      showToast({ message: 'Enter the amount and pick a category, then split it.' });
+      return;
+    }
+    const id = persistIfChanged();
     if (id === null) return;
     close();
     if (existing?.splitMode) openSplitDetail(id);
     else openSplitEditor(id);
+  }
+
+  function openItems() {
+    Keyboard.dismiss();
+    const id = persistIfChanged();
+    if (id === null) return;
+    close();
+    openBillEditor(id);
   }
 
   // Not an expense after all (or not wanted): drop it from the check list.
@@ -213,7 +231,9 @@ export function EntryScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: () => {
+          const photoPath = getBill(existing.id)?.photoPath ?? null;
           deleteTransaction(existing.id);
+          deleteBillPhoto(photoPath);
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
           showToast({ message: 'Expense deleted' });
           close();
@@ -394,15 +414,38 @@ export function EntryScreen() {
             <SymbolView name={existing?.splitMode ? 'person.2.fill' : 'person.2'} size={16} tintColor={existing?.splitMode ? colors.accent : colors.textMuted} />
           </Pressable>
         ) : null}
+        {existing && billItemCount === 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add the items on the bill"
+            onPress={openItems}
+            hitSlop={4}
+            style={[styles.datePill, styles.splitPill]}>
+            <SymbolView name="list.bullet.rectangle.portrait" size={16} tintColor={colors.textMuted} />
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.chips}>
         <CategoryChips categories={orderedCategories} selectedId={form.categoryId} onSelect={form.setCategoryId} />
       </View>
 
-      <View style={styles.keypad}>
-        <Keypad onKey={pressKey} />
-      </View>
+      {billItemCount > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="The total comes from the items. Opens the bill"
+          onPress={openItems}
+          style={({ pressed }) => [styles.billButton, pressed && styles.billButtonPressed]}>
+          <SymbolView name="list.bullet.rectangle.portrait" size={18} tintColor={colors.accent} />
+          <Text style={styles.billButtonText}>{billItemCount === 1 ? '1 item' : `${billItemCount} items`}</Text>
+          <Text style={styles.billButtonAction}>Edit bill</Text>
+          <SymbolView name="chevron.right" size={12} weight="semibold" tintColor={colors.accent} />
+        </Pressable>
+      ) : (
+        <View style={styles.keypad}>
+          <Keypad onKey={pressKey} />
+        </View>
+      )}
 
       <Pressable
         accessibilityRole="button"

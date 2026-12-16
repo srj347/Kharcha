@@ -26,7 +26,8 @@ const SELECT_ROW = `
          t.payment_method_id AS paymentMethodId, t.note, t.source, t.raw_text AS rawText, t.occurred_at AS occurredAt, t.created_at AS createdAt,
          t.updated_at AS updatedAt, t.my_share_paise AS mySharePaise, t.split_mode AS splitMode,
          c.name AS categoryName, c.icon AS categoryIcon, c.tint AS categoryTint,
-         a.name AS activityName, p.label AS paymentMethodLabel
+         a.name AS activityName, p.label AS paymentMethodLabel,
+         (SELECT COUNT(*) FROM bill_items bi WHERE bi.transaction_id = t.id) AS billItemCount
   FROM transactions t
   JOIN categories c ON c.id = t.category_id
   LEFT JOIN activities a ON a.id = t.activity_id
@@ -99,6 +100,19 @@ export interface NewTransaction {
 }
 
 export function addTransaction(input: NewTransaction): TransactionRow {
+  const id = insertTransaction(input);
+  bumpDataVersion();
+  const saved = getTransaction(id);
+  if (!saved) {
+    throw new Error('Transaction was not saved.');
+  }
+  return saved;
+}
+
+// Checks and inserts one expense; returns its id. Runs inside the caller's
+// database transaction when there is one (bills.repo.ts), and does not bump
+// the data version.
+export function insertTransaction(input: NewTransaction): string {
   assertAmount(input.amountPaise);
   assertCategory(input.categoryId);
   assertActivity(input.activityId ?? null);
@@ -123,12 +137,7 @@ export function addTransaction(input: NewTransaction): TransactionRow {
       now,
     ],
   );
-  bumpDataVersion();
-  const saved = getTransaction(id);
-  if (!saved) {
-    throw new Error('Transaction was not saved.');
-  }
-  return saved;
+  return id;
 }
 
 export interface TransactionChanges {
@@ -152,6 +161,10 @@ export function updateTransaction(id: string, changes: TransactionChanges): Upda
   let splitReset = false;
   db().transaction(() => {
     const before = getTransaction(id);
+    // A bill's total comes from its items: saveBill changes it.
+    if (before && before.billItemCount > 0 && before.amountPaise !== changes.amountPaise) {
+      throw new Error('Change the total of a bill in the bill editor.');
+    }
     db().run(
       'UPDATE transactions SET amount_paise = ?, category_id = ?, activity_id = ?, payment_method_id = ?, note = ?, occurred_at = ?, updated_at = ? WHERE id = ?',
       [changes.amountPaise, changes.categoryId, changes.activityId, changes.paymentMethodId, changes.note.trim(), changes.occurredAt, Date.now(), id],

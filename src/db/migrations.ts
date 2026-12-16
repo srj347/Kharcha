@@ -310,6 +310,35 @@ const MIGRATIONS: Migration[] = [
       CREATE UNIQUE INDEX idx_category_rules_term ON category_rules (term);
     `);
   },
+
+  // Bills: an expense with item lines, and who had each line. A NULL
+  // person_id is the user; several people share a line equally. The extras
+  // (tax, charges, discount, round-off) are a JSON list on the expense, and
+  // the bill photo is a path relative to the document directory. The
+  // transactions table is not copied (see addPlan).
+  function addBills(adapter) {
+    adapter.exec(`
+      CREATE TABLE bill_items (
+        id             TEXT PRIMARY KEY NOT NULL,
+        transaction_id TEXT NOT NULL REFERENCES transactions (id) ON DELETE CASCADE,
+        name           TEXT NOT NULL,
+        quantity       INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+        amount_paise   INTEGER NOT NULL CHECK (amount_paise > 0),
+        position       INTEGER NOT NULL
+      );
+      CREATE INDEX idx_bill_items_transaction ON bill_items (transaction_id, position);
+
+      CREATE TABLE bill_item_people (
+        item_id   TEXT NOT NULL REFERENCES bill_items (id) ON DELETE CASCADE,
+        person_id TEXT REFERENCES people (id),
+        position  INTEGER NOT NULL
+      );
+      CREATE INDEX idx_bill_item_people_item ON bill_item_people (item_id, position);
+
+      ALTER TABLE transactions ADD COLUMN bill_extras TEXT;
+      ALTER TABLE transactions ADD COLUMN bill_photo_path TEXT;
+    `);
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

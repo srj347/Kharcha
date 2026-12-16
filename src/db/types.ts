@@ -87,6 +87,35 @@ export interface SplitSummary {
   names: string[]; // in split order
 }
 
+// ── Bills: an expense with item lines ──────────────────────────────────────
+
+// Someone who had a bill line. A null personId is the user.
+export interface BillItemPerson {
+  personId: string | null;
+  name: string | null; // null for the user
+}
+
+export interface BillItem {
+  id: string;
+  name: string;
+  quantity: number;
+  amountPaise: number; // the line amount: quantity × price
+  people: BillItemPerson[]; // empty: the user's
+}
+
+// Tax, service charge, discount (negative) or round-off.
+export interface BillExtra {
+  label: string;
+  amountPaise: number;
+}
+
+export interface Bill {
+  transactionId: string;
+  items: BillItem[];
+  extras: BillExtra[];
+  photoPath: string | null; // relative to the app's document directory
+}
+
 // A transaction joined with the fields of its category that lists need.
 export interface TransactionRow extends Transaction {
   categoryName: string;
@@ -94,6 +123,7 @@ export interface TransactionRow extends Transaction {
   categoryTint: CategoryTint;
   activityName: string | null;
   paymentMethodLabel: string | null;
+  billItemCount: number; // 0 when the expense is not a bill
 }
 
 // Something the user spends on across categories: a trip, a temple visit, a

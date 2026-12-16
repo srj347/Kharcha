@@ -72,33 +72,52 @@ export function saveSplit(transactionId: string, draft: SplitDraft): void {
           draft.people.map((person) => person.sharePaise),
         );
   db().transaction(() => {
-    const paidAt = new Map(
-      db()
-        .all<{ personId: string; paidAt: number | null }>('SELECT person_id AS personId, paid_at AS paidAt FROM split_shares WHERE transaction_id = ?', [transactionId])
-        .map((row) => [row.personId, row.paidAt]),
+    writeSplitShares(
+      transactionId,
+      draft.mode,
+      amounts.mySharePaise,
+      draft.people.map((person, index) => ({ personId: person.personId, sharePaise: amounts.sharesPaise[index] })),
     );
-    db().run('DELETE FROM split_shares WHERE transaction_id = ?', [transactionId]);
-    draft.people.forEach((person, index) => {
-      db().run('INSERT INTO split_shares (transaction_id, person_id, share_paise, paid_at, position) VALUES (?, ?, ?, ?, ?)', [
-        transactionId,
-        person.personId,
-        amounts.sharesPaise[index],
-        paidAt.get(person.personId) ?? null,
-        index,
-      ]);
-    });
-    db().run('UPDATE transactions SET my_share_paise = ?, split_mode = ? WHERE id = ?', [amounts.mySharePaise, draft.mode, transactionId]);
   });
   bumpDataVersion();
 }
 
-// The expense counts in full again.
+// Replaces the shares of an expense. A person who stays in the split keeps
+// their paid mark. Runs inside the caller's database transaction: expo-sqlite
+// cannot nest them.
+export function writeSplitShares(transactionId: string, mode: SplitMode, mySharePaise: number, shares: { personId: string; sharePaise: number }[]): void {
+  const paidAt = new Map(
+    db()
+      .all<{ personId: string; paidAt: number | null }>('SELECT person_id AS personId, paid_at AS paidAt FROM split_shares WHERE transaction_id = ?', [transactionId])
+      .map((row) => [row.personId, row.paidAt]),
+  );
+  db().run('DELETE FROM split_shares WHERE transaction_id = ?', [transactionId]);
+  shares.forEach((share, index) => {
+    db().run('INSERT INTO split_shares (transaction_id, person_id, share_paise, paid_at, position) VALUES (?, ?, ?, ?, ?)', [
+      transactionId,
+      share.personId,
+      share.sharePaise,
+      paidAt.get(share.personId) ?? null,
+      index,
+    ]);
+  });
+  db().run('UPDATE transactions SET my_share_paise = ?, split_mode = ? WHERE id = ?', [mySharePaise, mode, transactionId]);
+}
+
+// The expense counts in full again. The people on a bill's items go too, so
+// every item is the user's.
 export function removeSplit(transactionId: string): void {
   db().transaction(() => {
-    db().run('DELETE FROM split_shares WHERE transaction_id = ?', [transactionId]);
-    db().run('UPDATE transactions SET my_share_paise = NULL, split_mode = NULL WHERE id = ?', [transactionId]);
+    db().run('DELETE FROM bill_item_people WHERE item_id IN (SELECT id FROM bill_items WHERE transaction_id = ?)', [transactionId]);
+    clearSplitShares(transactionId);
   });
   bumpDataVersion();
+}
+
+// Runs inside the caller's database transaction, as writeSplitShares does.
+export function clearSplitShares(transactionId: string): void {
+  db().run('DELETE FROM split_shares WHERE transaction_id = ?', [transactionId]);
+  db().run('UPDATE transactions SET my_share_paise = NULL, split_mode = NULL WHERE id = ?', [transactionId]);
 }
 
 export function getSplitShares(transactionId: string): SplitShare[] {

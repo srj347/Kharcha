@@ -7,6 +7,7 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { openAppDatabase } from '@/db/expo-adapter';
+import { removeUnusedBillPhotos } from '@/features/bills/bill-photos';
 import { setUpReminderHandling } from '@/features/plan/plan-reminders';
 import { stillOnOpen } from '@/shared/motion/still-on-open.component';
 import { styles } from '@/shared/styles/root.styles';
@@ -15,6 +16,7 @@ import { ToastHost } from '@/shared/toast/toast.component';
 
 // Open and migrate the database once, before any screen reads from it.
 openAppDatabase();
+removeUnusedBillPhotos();
 void SplashScreen.preventAutoHideAsync();
 
 function navigationTheme(base: Theme, scheme: (typeof schemeColors)['light' | 'dark']): Theme {
@@ -73,6 +75,7 @@ export default function RootLayout() {
           <Stack.Screen name="payment-method-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />
           <Stack.Screen name="payment-perk-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />
           <Stack.Screen name="split-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />
+          <Stack.Screen name="bill-editor" options={{ ...headerScreenOptions, presentation: 'modal' }} />
           <Stack.Screen name="split-detail" options={headerScreenOptions} />
           <Stack.Screen name="split-person" options={headerScreenOptions} />
           <Stack.Screen name="split-share" options={{ ...headerScreenOptions, presentation: 'modal' }} />
